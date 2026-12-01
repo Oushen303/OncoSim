@@ -1,0 +1,46 @@
+# Paclitaxel parameter configuration.
+#
+# TEMPLATE - the numbers below are placeholders so the pipeline can be
+# run end to end before the literature search is finished. Every entry
+# must be replaced with a sourced value, or its evidence class changed
+# to "assumed", before any result is shown or presented.
+#
+# Every parameter requires: value, unit, source, population, evidence.
+# A parameter with no provenance must fail to load.
+
+name: Paclitaxel
+dose_basis: mg/m2
+notes: >
+  Placeholder configuration. Formulation, infusion duration and the
+  study each parameter came from still need to be recorded here.
+  Paclitaxel is normally described with multi-compartment, non-linear
+  disposition; the one-compartment fit used here is a simplification.
+
+parameters:
+  clearance:
+    value: 21.7
+    unit: L/h
+    source: PLACEHOLDER - replace with FDA label or published PK study
+    population: PLACEHOLDER
+    evidence: assumed
+
+  volume_dist:
+    value: 182.0
+    unit: L
+    source: PLACEHOLDER
+    population: PLACEHOLDER
+    evidence: assumed
+
+  emax:
+    value: 0.02
+    unit: 1/h
+    source: PLACEHOLDER - demonstration value
+    population: PLACEHOLDER
+    evidence: assumed
+
+  ec50:
+    value: 0.05
+    unit: mg/L
+    source: PLACEHOLDER - demonstration value
+    population: PLACEHOLDER
+    evidence: assumed

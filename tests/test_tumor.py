@@ -1,0 +1,63 @@
+'''
+Tests for the tumor growth and drug effect model.
+
+The two invariants here - no drug means untreated growth, no
+sensitivity means no effect - are what keep the PD half honest. They
+hold for any parameter values, so they catch sign errors and misplaced
+terms that a single numeric comparison would miss.
+'''
+
+import numpy as np
+import pytest
+
+from oncosim import tumor
+
+
+def test_drug_effect_is_zero_without_drug():
+    '''E(0) = 0.'''
+    assert tumor.drug_effect(0.0, emax=0.05, ec50=1.0) == pytest.approx(0.0)
+
+
+def test_drug_effect_is_half_of_emax_at_ec50():
+    '''E(EC50) = Emax / 2, by definition.'''
+    effect = tumor.drug_effect(1.0, emax=0.05, ec50=1.0)
+    assert effect == pytest.approx(0.025)
+
+
+def test_drug_effect_saturates_at_emax():
+    '''E(C) approaches Emax as C grows large.'''
+    effect = tumor.drug_effect(1e6, emax=0.05, ec50=1.0)
+    assert effect == pytest.approx(0.05, rel=1e-4)
+
+
+def test_logistic_growth_approaches_carrying_capacity():
+    '''Untreated growth plateaus at K.'''
+    volume = tumor.logistic_analytic(
+        t=1e5, t0_volume=10.0, growth_rate=0.01,
+        carrying_capacity=1000.0)
+    assert volume == pytest.approx(1000.0, rel=1e-6)
+
+
+def test_logistic_starts_at_the_initial_volume():
+    '''T(0) = T0.'''
+    volume = tumor.logistic_analytic(
+        t=0.0, t0_volume=10.0, growth_rate=0.01,
+        carrying_capacity=1000.0)
+    assert volume == pytest.approx(10.0)
+
+
+def test_log_state_rhs_matches_logistic_without_drug():
+    '''
+    With no drug, d(ln T)/dt must equal r * (1 - T / K).
+    '''
+    log_t0 = np.log(10.0)
+    derivative = tumor.rhs_log(
+        t=0.0, state=np.array([log_t0]), conc_fn=lambda t: 0.0,
+        growth_rate=0.01, carrying_capacity=1000.0, emax=0.05,
+        ec50=1.0)
+    expected = 0.01 * (1.0 - 10.0 / 1000.0)
+    assert derivative[0] == pytest.approx(expected)
+
+
+# TODO: a negative concentration is rejected or clamped
+# TODO: tumor volume stays strictly positive under heavy treatment
