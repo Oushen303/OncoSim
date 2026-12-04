@@ -75,7 +75,11 @@ def convert(value, from_unit, table):
         UnitError
             If from_unit is not present in the table.
     '''
-    # TODO: look up from_unit (case-sensitively) and multiply.
-    #       Raise UnitError with a helpful message listing the units
-    #       that ARE supported, so a bad config file is easy to fix.
-    raise NotImplementedError('convert() still needs to be written.')
+    if from_unit not in table:
+        # List what IS accepted, so a typo in a config file is a
+        # one-line fix rather than a guessing game.
+        supported = ', '.join(sorted(table.keys()))
+        raise UnitError(
+            "unknown unit '%s'; supported units are: %s"
+            % (from_unit, supported))
+    return value * table[from_unit]

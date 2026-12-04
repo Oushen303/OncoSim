@@ -44,5 +44,17 @@ def test_validation_reports_every_problem_at_once():
     assert 'height' in message
 
 
-# TODO: a zero diameter raises ValueError
-# TODO: boundary values at the edge of the plausible range are accepted
+def test_zero_diameter_is_rejected():
+    '''A zero diameter is not a tumor; it is a bad entry.'''
+    with pytest.raises(ValueError):
+        volume_from_diameter(0.0)
+
+
+def test_boundary_values_are_accepted():
+    '''
+    The plausible range is inclusive, so a patient sitting exactly on a
+    limit is not turned away.
+    '''
+    patient = Patient(weight_kg=20.0, height_cm=100.0,
+                      tumor_volume_cm3=0.1)
+    assert patient.validate() is None

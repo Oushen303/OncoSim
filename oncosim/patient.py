@@ -9,7 +9,17 @@ Note: these are synthetic profiles entered by the user. OncoSim never
 reads, stores, or requires data from a real patient.
 '''
 
+import math
+
 from dataclasses import dataclass
+
+
+# Plausible adult ranges. A value outside these is almost always a
+# typo or a unit mix-up rather than a patient OncoSim should simulate.
+MIN_WEIGHT_KG = 20.0
+MAX_WEIGHT_KG = 300.0
+MIN_HEIGHT_CM = 100.0
+MAX_HEIGHT_CM = 250.0
 
 
 class PatientValidationError(ValueError):
@@ -56,8 +66,9 @@ class Patient:
 
             Du Bois D, Du Bois EF. Arch Intern Med. 1916;17:863-871.
         '''
-        # TODO: implement the Du Bois formula.
-        raise NotImplementedError('bsa_m2() still needs to be written.')
+        return (0.007184
+                * self.weight_kg ** 0.425
+                * self.height_cm ** 0.725)
 
     def validate(self):
         '''
@@ -74,10 +85,29 @@ class Patient:
                 range. The message should name the offending field and
                 the range it must fall in.
         '''
-        # TODO: check weight (20-300 kg), height (100-250 cm) and
-        #       tumor volume (> 0). Collect ALL problems and raise once,
-        #       rather than stopping at the first one.
-        raise NotImplementedError('validate() still needs to be written.')
+        problems = []
+
+        # Every field is checked before anything is raised, so the
+        # interface can show the user the complete list of corrections
+        # in one pass instead of one error per round trip.
+        if not MIN_WEIGHT_KG <= self.weight_kg <= MAX_WEIGHT_KG:
+            problems.append(
+                'weight is %.4g kg; it must be between %g and %g kg'
+                % (self.weight_kg, MIN_WEIGHT_KG, MAX_WEIGHT_KG))
+
+        if not MIN_HEIGHT_CM <= self.height_cm <= MAX_HEIGHT_CM:
+            problems.append(
+                'height is %.4g cm; it must be between %g and %g cm'
+                % (self.height_cm, MIN_HEIGHT_CM, MAX_HEIGHT_CM))
+
+        if self.tumor_volume_cm3 <= 0.0:
+            problems.append(
+                'tumor volume is %.4g cm^3; it must be greater than 0'
+                % (self.tumor_volume_cm3,))
+
+        if problems:
+            raise PatientValidationError(
+                'invalid patient profile: ' + '; '.join(problems))
 
 
 def volume_from_diameter(diameter_cm):
@@ -99,6 +129,8 @@ def volume_from_diameter(diameter_cm):
         volume: *float*
             Tumor volume in cm^3.
     '''
-    # TODO: implement; raise ValueError for a non-positive diameter.
-    raise NotImplementedError(
-        'volume_from_diameter() still needs to be written.')
+    if diameter_cm <= 0.0:
+        raise ValueError(
+            'tumor diameter must be greater than 0, got %.4g cm'
+            % (diameter_cm,))
+    return (math.pi / 6.0) * diameter_cm ** 3
