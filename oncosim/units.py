@@ -46,6 +46,17 @@ VOLUME_TO_LITER = {
     'dL': 0.1,
 }
 
+# Tumor volume is kept in cm^3 rather than liters, because that is the
+# unit clinical imaging reports. Note that 1 cm^3 and 1 mL are the same
+# volume; both spellings appear in the literature.
+TUMOR_VOLUME_TO_CM3 = {
+    'cm3': 1.0,
+    'cc': 1.0,
+    'mL': 1.0,
+    'mm3': 1e-3,
+    'L': 1000.0,
+}
+
 
 class UnitError(ValueError):
     '''Raised when a unit is unknown or incompatible with the target.'''
