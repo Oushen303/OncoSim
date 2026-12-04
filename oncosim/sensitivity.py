@@ -12,6 +12,12 @@ not a statistical inference from data.
 '''
 
 
+# The columns of a tornado ranking. Pinned here so that plotting and
+# sensitivity cannot drift apart: 'influence' is a signed measure in
+# [-1, 1], negative meaning the metric falls as the parameter rises.
+TORNADO_COLUMNS = ('parameter', 'influence')
+
+
 def latin_hypercube(bounds, n_samples, seed=0):
     '''
     Draw a Latin hypercube sample over the given parameter ranges.
@@ -80,8 +86,10 @@ def tornado(frame, target):
     **Returns**
 
         ranking: *pandas.DataFrame*
-            Parameters ordered by influence, with the correlation or
-            variance contribution used to rank them.
+            One row per parameter, ordered by absolute influence,
+            strongest first. Columns are TORNADO_COLUMNS: the
+            parameter symbol, and a signed influence in [-1, 1] that
+            is negative when the metric falls as the parameter rises.
     '''
     # TODO: implement. Start with a rank correlation per parameter;
     #       Sobol indices are the fuller answer if time allows.

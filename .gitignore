@@ -16,6 +16,7 @@ htmlcov/
 
 # Outputs
 outputs/
+build/
 *.csv.out
 
 # OS / editors
