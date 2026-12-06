@@ -7,7 +7,7 @@ dosing schedule, and watch plasma concentration and tumor volume evolve
 over time.
 
 **EN.540.635 Software Carpentry, Fall 2026 — final project.**
-Authors: `[your name]`, Lu Li.
+Authors: Ou Shen, Lu Li.
 
 > OncoSim is a teaching and model-exploration tool. It does not give
 > dosing or treatment recommendations, and it produces no survival or
