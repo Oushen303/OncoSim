@@ -6,6 +6,9 @@ cure probability and toxicity are deliberately absent: they need data
 and model structure this project does not have.
 '''
 
+import numpy as np
+from scipy.integrate import trapezoid
+
 
 def cmax(conc):
     '''
@@ -21,8 +24,10 @@ def cmax(conc):
         peak: *float*
             The maximum value, mg/L.
     '''
-    # TODO: implement.
-    raise NotImplementedError('cmax() still needs to be written.')
+    values = np.asarray(conc)
+    if values.size == 0:
+        raise ValueError('concentration series cannot be empty')
+    return float(np.max(values))
 
 
 def auc(t_h, conc):
@@ -41,8 +46,15 @@ def auc(t_h, conc):
         area: *float*
             Exposure over the simulated window, in mg*h/L.
     '''
-    # TODO: implement with numpy.trapezoid.
-    raise NotImplementedError('auc() still needs to be written.')
+    times = np.asarray(t_h)
+    values = np.asarray(conc)
+    if times.size == 0 or values.size == 0:
+        raise ValueError('time and concentration series cannot be empty')
+    if times.shape != values.shape:
+        raise ValueError('time and concentration series must match')
+    if np.any(np.diff(times) <= 0):
+        raise ValueError('time values must be strictly increasing')
+    return float(trapezoid(values, times))
 
 
 def tumor_change_percent(volume):
@@ -60,9 +72,12 @@ def tumor_change_percent(volume):
             100 * (final - initial) / initial. Negative means the
             simulated tumor shrank.
     '''
-    # TODO: implement.
-    raise NotImplementedError(
-        'tumor_change_percent() still needs to be written.')
+    values = np.asarray(volume)
+    if values.size == 0:
+        raise ValueError('tumor volume series cannot be empty')
+    if values[0] <= 0:
+        raise ValueError('initial tumor volume must be positive')
+    return float(100.0 * (values[-1] - values[0]) / values[0])
 
 
 def summarize(t_h, conc, volume):
@@ -84,5 +99,14 @@ def summarize(t_h, conc, volume):
             Keys: cmax_mg_L, auc_mg_h_L, final_volume_cm3,
             change_percent.
     '''
-    # TODO: implement.
-    raise NotImplementedError('summarize() still needs to be written.')
+    times = np.asarray(t_h)
+    concentrations = np.asarray(conc)
+    volumes = np.asarray(volume)
+    if times.shape != volumes.shape:
+        raise ValueError('time and tumor volume series must match')
+    return {
+        'cmax_mg_L': cmax(concentrations),
+        'auc_mg_h_L': auc(times, concentrations),
+        'final_volume_cm3': float(volumes[-1]),
+        'change_percent': tumor_change_percent(volumes),
+    }
