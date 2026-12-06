@@ -24,6 +24,8 @@ tumor rather than pd so that it never collides with the conventional
 `import pandas as pd`.
 '''
 
+import numpy as np
+
 
 def drug_effect(conc, emax, ec50):
     '''
@@ -45,9 +47,12 @@ def drug_effect(conc, emax, ec50):
         effect: *float or numpy.ndarray*
             The loss rate at this concentration, 1/h.
     '''
-    # TODO: implement. Guard against a negative concentration, which
-    #       can only come from a solver tolerance that is too loose.
-    raise NotImplementedError('drug_effect() still needs to be written.')
+    if emax < 0:
+        raise ValueError('Emax must be non-negative')
+    if ec50 <= 0:
+        raise ValueError('EC50 must be positive')
+    nonnegative_conc = np.maximum(np.asarray(conc), 0.0)
+    return emax * nonnegative_conc / (ec50 + nonnegative_conc)
 
 
 def rhs_log(t, state, conc_fn, growth_rate, carrying_capacity, emax,
@@ -78,9 +83,13 @@ def rhs_log(t, state, conc_fn, growth_rate, carrying_capacity, emax,
         derivative: *list, float*
             [d(ln T)/dt], in 1/h.
     '''
-    # TODO: implement the log-space equation given in the module
-    #       docstring.
-    raise NotImplementedError('rhs_log() still needs to be written.')
+    if growth_rate < 0:
+        raise ValueError('growth rate must be non-negative')
+    if carrying_capacity <= 0:
+        raise ValueError('carrying capacity must be positive')
+    volume = np.exp(state[0])
+    effect = drug_effect(conc_fn(t), emax, ec50)
+    return [growth_rate * (1.0 - volume / carrying_capacity) - effect]
 
 
 def logistic_analytic(t, t0_volume, growth_rate, carrying_capacity):
@@ -108,6 +117,14 @@ def logistic_analytic(t, t0_volume, growth_rate, carrying_capacity):
         volume: *float or numpy.ndarray*
             Tumor volume in cm^3.
     '''
-    # TODO: implement.
-    raise NotImplementedError(
-        'logistic_analytic() still needs to be written.')
+    if t0_volume <= 0:
+        raise ValueError('initial tumor volume must be positive')
+    if growth_rate < 0:
+        raise ValueError('growth rate must be non-negative')
+    if carrying_capacity <= 0:
+        raise ValueError('carrying capacity must be positive')
+
+    time = np.asarray(t)
+    initial_ratio = (carrying_capacity - t0_volume) / t0_volume
+    return carrying_capacity / (
+        1.0 + initial_ratio * np.exp(-growth_rate * time))
