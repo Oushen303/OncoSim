@@ -40,9 +40,11 @@ class InfusionEvent:
             rate: *float*
                 dose_mg / duration_h, in mg/h.
         '''
-        # TODO: implement; a zero or negative duration is an error.
-        raise NotImplementedError(
-            'rate_mg_per_h() still needs to be written.')
+        if self.duration_h <= 0:
+            raise ValueError('infusion duration must be positive')
+        if self.dose_mg < 0:
+            raise ValueError('dose must be non-negative')
+        return self.dose_mg / self.duration_h
 
     def stop_h(self):
         '''
@@ -53,8 +55,11 @@ class InfusionEvent:
             stop: *float*
                 start_h + duration_h, in hours.
         '''
-        # TODO: implement.
-        raise NotImplementedError('stop_h() still needs to be written.')
+        if self.start_h < 0:
+            raise ValueError('infusion start time must be non-negative')
+        if self.duration_h <= 0:
+            raise ValueError('infusion duration must be positive')
+        return self.start_h + self.duration_h
 
 
 @dataclass(frozen=True)
@@ -104,8 +109,28 @@ class DosingSchedule:
                 If infusion_h exceeds interval_h, which would make two
                 infusions overlap.
         '''
-        # TODO: build n_cycles InfusionEvents and return a schedule.
-        raise NotImplementedError('repeated() still needs to be written.')
+        if dose_mg < 0:
+            raise ValueError('dose must be non-negative')
+        if infusion_h <= 0:
+            raise ValueError('infusion duration must be positive')
+        if interval_h <= 0:
+            raise ValueError('dosing interval must be positive')
+        if not isinstance(n_cycles, int) or n_cycles < 0:
+            raise ValueError('n_cycles must be a non-negative integer')
+        if start_h < 0:
+            raise ValueError('start time must be non-negative')
+        if n_cycles > 1 and infusion_h > interval_h:
+            raise ValueError('repeated infusions cannot overlap')
+
+        events = tuple(
+            InfusionEvent(
+                start_h=start_h + cycle * interval_h,
+                duration_h=infusion_h,
+                dose_mg=dose_mg,
+            )
+            for cycle in range(n_cycles)
+        )
+        return cls(events=events)
 
     def rate_at(self, t):
         '''
@@ -126,8 +151,11 @@ class DosingSchedule:
         [start_h, stop_h). Using a half-open interval keeps the total
         delivered dose exact when two events touch end to end.
         '''
-        # TODO: implement.
-        raise NotImplementedError('rate_at() still needs to be written.')
+        return sum(
+            event.rate_mg_per_h()
+            for event in self.events
+            if event.start_h <= t < event.stop_h()
+        )
 
     def breakpoints(self, t_end_h):
         '''
@@ -148,8 +176,17 @@ class DosingSchedule:
                 at t_end_h, with every event start and stop in between.
                 Times beyond t_end_h are dropped.
         '''
-        # TODO: implement.
-        raise NotImplementedError('breakpoints() still needs to be written.')
+        if t_end_h <= 0:
+            raise ValueError('simulation end time must be positive')
+
+        times = {0.0, float(t_end_h)}
+        for event in self.events:
+            stop_h = event.stop_h()
+            if 0.0 <= event.start_h <= t_end_h:
+                times.add(float(event.start_h))
+            if 0.0 <= stop_h <= t_end_h:
+                times.add(float(stop_h))
+        return sorted(times)
 
     def total_dose_mg(self):
         '''
@@ -163,6 +200,4 @@ class DosingSchedule:
             total: *float*
                 Sum of every event's dose, mg.
         '''
-        # TODO: implement.
-        raise NotImplementedError(
-            'total_dose_mg() still needs to be written.')
+        return sum(event.dose_mg for event in self.events)

@@ -66,6 +66,54 @@ def test_overlapping_infusions_are_rejected():
                                 interval_h=24.0, n_cycles=2)
 
 
-# TODO: a zero or negative duration raises
-# TODO: n_cycles = 0 gives an empty schedule with total dose 0
-# TODO: breakpoints drops events that start after t_end_h
+@pytest.mark.parametrize('duration_h', [0.0, -1.0])
+def test_zero_or_negative_duration_is_rejected(duration_h):
+    '''A finite infusion must have a positive duration.'''
+    event = InfusionEvent(start_h=0.0, duration_h=duration_h,
+                          dose_mg=100.0)
+    with pytest.raises(ValueError):
+        event.rate_mg_per_h()
+
+
+def test_zero_cycles_returns_an_empty_schedule():
+    '''No requested cycles means no events and no delivered dose.'''
+    schedule = DosingSchedule.repeated(
+        dose_mg=100.0, infusion_h=1.0, interval_h=24.0, n_cycles=0)
+    assert schedule.events == ()
+    assert schedule.total_dose_mg() == pytest.approx(0.0)
+
+
+def test_breakpoints_drop_events_after_the_simulation_window():
+    '''Future events cannot add integration segments to an earlier run.'''
+    schedule = DosingSchedule(events=(
+        InfusionEvent(start_h=200.0, duration_h=2.0, dose_mg=100.0),
+    ))
+    assert schedule.breakpoints(t_end_h=100.0) == [0.0, 100.0]
+
+
+@pytest.mark.parametrize(
+    'kwargs',
+    [
+        {'dose_mg': -1.0, 'infusion_h': 1.0, 'interval_h': 24.0,
+         'n_cycles': 1},
+        {'dose_mg': 1.0, 'infusion_h': 1.0, 'interval_h': 0.0,
+         'n_cycles': 1},
+        {'dose_mg': 1.0, 'infusion_h': 1.0, 'interval_h': 24.0,
+         'n_cycles': -1},
+        {'dose_mg': 1.0, 'infusion_h': 1.0, 'interval_h': 24.0,
+         'n_cycles': 1, 'start_h': -1.0},
+    ],
+)
+def test_repeated_schedule_rejects_invalid_inputs(kwargs):
+    '''Invalid schedules fail at construction instead of during solving.'''
+    with pytest.raises(ValueError):
+        DosingSchedule.repeated(**kwargs)
+
+
+def test_overlapping_manual_events_have_additive_rates():
+    '''A hand-built schedule reports the sum of concurrently active rates.'''
+    schedule = DosingSchedule(events=(
+        InfusionEvent(start_h=0.0, duration_h=2.0, dose_mg=20.0),
+        InfusionEvent(start_h=1.0, duration_h=2.0, dose_mg=40.0),
+    ))
+    assert schedule.rate_at(1.5) == pytest.approx(30.0)
