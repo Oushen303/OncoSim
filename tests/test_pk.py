@@ -62,6 +62,28 @@ def test_short_infusion_is_not_stepped_over():
     assert conc.max() > 0.5
 
 
+def test_off_grid_short_infusion_does_not_crash():
+    '''A segment with no output sample still advances the PK state.'''
+    schedule = DosingSchedule.repeated(
+        dose_mg=100.0, infusion_h=0.1, interval_h=24.0,
+        n_cycles=1, start_h=100.12)
+    _, conc = simulate_pk(
+        schedule, clearance=10.0, volume_dist=100.0,
+        t_end_h=500.0, n_points=2000)
+    assert conc.max() > 0.5
+
+
+def test_infusion_starting_at_simulation_end_delivers_no_drug():
+    '''An event at the closed simulation boundary cannot affect the run.'''
+    schedule = DosingSchedule.repeated(
+        dose_mg=100.0, infusion_h=0.1, interval_h=24.0,
+        n_cycles=1, start_h=10000.0)
+    _, conc = simulate_pk(
+        schedule, clearance=10.0, volume_dist=100.0,
+        t_end_h=10000.0)
+    assert np.array_equal(conc, np.zeros_like(conc))
+
+
 def test_total_delivered_dose_is_conserved():
     '''
     Integrating the infusion rate over time must return the analytic
@@ -75,6 +97,77 @@ def test_total_delivered_dose_is_conserved():
     assert delivered == pytest.approx(schedule.total_dose_mg(), rel=1e-3)
 
 
-# TODO: repeated dosing accumulates toward the expected steady state
-# TODO: concentration never goes negative
-# TODO: doubling the dose doubles the concentration (linearity)
+def test_analytic_solution_starts_at_zero_and_is_continuous():
+    '''The closed form has the correct initial value and no stop-time jump.'''
+    values = pk.analytic_single_infusion(
+        np.array([0.0, 2.0, 2.0 + 1e-10]), dose_mg=100.0,
+        infusion_h=2.0, clearance=10.0, volume_dist=100.0)
+    assert values[0] == pytest.approx(0.0)
+    assert values[1] == pytest.approx(values[2], rel=1e-9)
+
+
+def test_concentration_supports_numpy_arrays():
+    '''Vector amount input produces the matching concentration vector.'''
+    conc = pk.concentration(np.array([0.0, 50.0, 100.0]), 50.0)
+    assert np.array_equal(conc, np.array([0.0, 1.0, 2.0]))
+
+
+@pytest.mark.parametrize(
+    'kwargs',
+    [
+        {'dose_mg': 100.0, 'infusion_h': 0.0, 'clearance': 10.0,
+         'volume_dist': 100.0},
+        {'dose_mg': 100.0, 'infusion_h': 1.0, 'clearance': 0.0,
+         'volume_dist': 100.0},
+        {'dose_mg': 100.0, 'infusion_h': 1.0, 'clearance': 10.0,
+         'volume_dist': 0.0},
+    ],
+)
+def test_analytic_solution_rejects_nonpositive_parameters(kwargs):
+    '''The analytic PK equation rejects undefined parameter values.'''
+    with pytest.raises(ValueError):
+        pk.analytic_single_infusion(t=1.0, **kwargs)
+
+
+def test_repeated_dosing_accumulates():
+    '''A second dose produces a higher peak while the first dose remains.'''
+    one = DosingSchedule.repeated(
+        dose_mg=100.0, infusion_h=1.0, interval_h=4.0, n_cycles=1)
+    two = DosingSchedule.repeated(
+        dose_mg=100.0, infusion_h=1.0, interval_h=4.0, n_cycles=2)
+    _, conc_one = simulate_pk(
+        one, clearance=10.0, volume_dist=100.0, t_end_h=8.0)
+    _, conc_two = simulate_pk(
+        two, clearance=10.0, volume_dist=100.0, t_end_h=8.0)
+    assert conc_two.max() > conc_one.max()
+
+
+def test_simulated_concentration_is_never_negative():
+    '''Numerical tolerances cannot expose a negative concentration.'''
+    schedule = DosingSchedule.repeated(
+        dose_mg=100.0, infusion_h=0.1, interval_h=24.0, n_cycles=3)
+    _, conc = simulate_pk(
+        schedule, clearance=10.0, volume_dist=100.0, t_end_h=100.0)
+    assert np.all(conc >= 0.0)
+
+
+def test_doubling_dose_doubles_concentration():
+    '''The one-compartment PK model is linear in dose.'''
+    low = DosingSchedule.repeated(
+        dose_mg=50.0, infusion_h=1.0, interval_h=24.0, n_cycles=2)
+    high = DosingSchedule.repeated(
+        dose_mg=100.0, infusion_h=1.0, interval_h=24.0, n_cycles=2)
+    _, low_conc = simulate_pk(
+        low, clearance=10.0, volume_dist=100.0, t_end_h=60.0)
+    _, high_conc = simulate_pk(
+        high, clearance=10.0, volume_dist=100.0, t_end_h=60.0)
+    assert np.allclose(high_conc, 2.0 * low_conc, rtol=1e-7, atol=1e-10)
+
+
+def test_empty_schedule_returns_zero_concentration():
+    '''No infusion produces a zero concentration time course.'''
+    t_h, conc = simulate_pk(
+        DosingSchedule(events=()), clearance=10.0, volume_dist=100.0,
+        t_end_h=24.0, n_points=25)
+    assert len(t_h) == 25
+    assert np.array_equal(conc, np.zeros(25))
