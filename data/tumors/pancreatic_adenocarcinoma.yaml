@@ -1,0 +1,29 @@
+# Untreated pancreatic ductal adenocarcinoma growth configuration.
+
+name: Pancreatic ductal adenocarcinoma
+notes: >
+  The early-growth rate is calculated from the mean untreated tumor volume
+  doubling time of 132.3 days: r = ln(2)/(132.3*24). The observed VDT range was
+  20.0-976.8 days, so the mean is not suitable for individual prediction. K is
+  not estimated by that study and remains a demonstration assumption.
+
+parameters:
+  growth_rate:
+    value: 0.0002183003
+    unit: 1/h
+    source: >
+      Ahn et al., J Gastrointest Cancer. 2017;48:164-169,
+      doi:10.1007/s12029-016-9876-7, PMID 27699624; derived from mean VDT
+      132.3 days using r=ln(2)/(TVDT*24);
+      https://pubmed.ncbi.nlm.nih.gov/27699624/
+    population: 100 untreated patients with histologically proven PDAC
+    evidence: human
+
+  carrying_capacity:
+    value: 1500.0
+    unit: cm3
+    source: >
+      Demonstration assumption selected above the study's largest reported
+      initial tumor volume (1225.9 cm3); not a fitted biological limit
+    population: Illustrative pancreatic-adenocarcinoma simulation
+    evidence: assumed

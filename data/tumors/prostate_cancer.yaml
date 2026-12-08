@@ -1,0 +1,19 @@
+name: Prostate cancer
+notes: >
+  Untreated PSA studies show very slow and heterogeneous growth, with 79% of
+  patients exceeding a 24-month doubling time. A 24-month reference is used as
+  a conservative demonstration assumption, not a measured median tumor-volume
+  doubling time. K is assumed.
+parameters:
+  growth_rate:
+    value: 0.0000395361
+    unit: 1/h
+    source: Demonstration assumption anchored to untreated PSA kinetics reported in PMID 7680277; ln(2)/(730.5 days*24); https://pubmed.ncbi.nlm.nih.gov/7680277/
+    population: Illustrative untreated prostate-cancer reference
+    evidence: assumed
+  carrying_capacity:
+    value: 500.0
+    unit: cm3
+    source: Demonstration assumption
+    population: Illustrative prostate-cancer simulation
+    evidence: assumed

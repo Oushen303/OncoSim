@@ -1,0 +1,31 @@
+name: Oxaliplatin
+dose_basis: mg/m2
+notes: >
+  FDA PK is based on ultrafilterable platinum and is triphasic. The midpoint
+  of the reported 10-17 L/h clearance range is used as an effective
+  one-compartment value. Renal function materially affects exposure.
+parameters:
+  clearance:
+    value: 13.5
+    unit: L/h
+    source: FDA Oxaliplatin Injection label (2024), section 12.3; midpoint of 10-17 L/h; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/022160s016lbl.pdf
+    population: Adults receiving oxaliplatin; ultrafilterable platinum
+    evidence: human
+  volume_dist:
+    value: 440.0
+    unit: L
+    source: FDA Oxaliplatin Injection label (2024), section 12.3; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/022160s016lbl.pdf
+    population: Adults after 85 mg/m2 over 2 hours
+    evidence: human
+  emax:
+    value: 0.015
+    unit: 1/h
+    source: Demonstration assumption; FDA states no established exposure-effect relationship
+    population: Illustrative colorectal-cancer simulation only
+    evidence: assumed
+  ec50:
+    value: 0.2
+    unit: mg/L
+    source: Demonstration assumption for sensitivity analysis
+    population: Illustrative colorectal-cancer simulation only
+    evidence: assumed

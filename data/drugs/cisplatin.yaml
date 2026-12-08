@@ -1,0 +1,31 @@
+name: Cisplatin
+dose_basis: mg/m2
+notes: >
+  Midpoints of FDA parent-cisplatin CL and steady-state Vd ranges are converted
+  using reference BSA 1.73 m2. Hydration, renal toxicity, protein-bound
+  platinum, and nonlinear renal handling are not represented.
+parameters:
+  clearance:
+    value: 26.815
+    unit: L/h
+    source: FDA Cisplatin label, section 12.3; midpoint 15.5 L/h/m2 times BSA 1.73; https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=508496cb-3441-46b3-a4fe-e0d440e6adc6&type=display
+    population: Adults receiving parent cisplatin by IV infusion
+    evidence: human
+  volume_dist:
+    value: 19.895
+    unit: L
+    source: FDA Cisplatin label, section 12.3; midpoint 11.5 L/m2 times BSA 1.73; https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=508496cb-3441-46b3-a4fe-e0d440e6adc6&type=display
+    population: Adults receiving parent cisplatin by IV infusion
+    evidence: human
+  emax:
+    value: 0.02
+    unit: 1/h
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative testicular, ovarian, or bladder-cancer simulation
+    evidence: assumed
+  ec50:
+    value: 0.5
+    unit: mg/L
+    source: Demonstration assumption for sensitivity analysis
+    population: Illustrative testicular, ovarian, or bladder-cancer simulation
+    evidence: assumed

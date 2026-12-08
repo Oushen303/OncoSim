@@ -1,0 +1,48 @@
+# Gemcitabine configuration for the pancreatic-cancer example.
+
+name: Gemcitabine
+dose_basis: mg/m2
+notes: >
+  The FDA pancreatic-cancer regimen is 1000 mg/m2 IV over 30 minutes. The
+  label reports clearance by age and sex and Vd normalized to BSA. Because the
+  current patient model has no age or sex covariates, this file uses the mean
+  of the label's 45-year-old male and female typical clearances, then converts
+  CL and Vd with a reference BSA of 1.73 m2. Emax and EC50 are illustrative
+  direct-effect values; clinical gemcitabine action is not represented by a
+  validated plasma-concentration Emax model here.
+
+parameters:
+  clearance:
+    value: 114.7855
+    unit: L/h
+    source: >
+      FDA Gemcitabine Injection label (2024), section 12.3; derived from the
+      mean of typical clearance at age 45 for men and women
+      ((75.7 + 57.0)/2 = 66.35 L/h/m2) times reference BSA 1.73 m2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/200795s018lbl.pdf
+    population: Adults receiving gemcitabine; age-45 reference profile
+    evidence: human
+
+  volume_dist:
+    value: 86.5
+    unit: L
+    source: >
+      FDA Gemcitabine Injection label (2024), section 12.3; 50 L/m2 for short
+      infusions multiplied by reference BSA 1.73 m2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/200795s018lbl.pdf
+    population: Adults receiving infusions shorter than 70 minutes
+    evidence: human
+
+  emax:
+    value: 0.015
+    unit: 1/h
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative pancreatic-adenocarcinoma simulation only
+    evidence: assumed
+
+  ec50:
+    value: 1.0
+    unit: mg/L
+    source: Demonstration assumption; intended for sensitivity analysis, not treatment prediction
+    population: Illustrative pancreatic-adenocarcinoma simulation only
+    evidence: assumed

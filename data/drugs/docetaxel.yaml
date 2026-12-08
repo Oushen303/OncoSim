@@ -1,0 +1,44 @@
+# Docetaxel configuration for the NSCLC example.
+
+name: Docetaxel
+dose_basis: mg/m2
+notes: >
+  The FDA monotherapy regimen after prior platinum failure is 75 mg/m2 IV over
+  1 hour every 3 weeks. CL is converted from the label's BSA-normalized mean
+  using a reference BSA of 1.73 m2. FDA describes three-compartment PK, so the
+  OncoSim one-compartment representation is a structural simplification. Emax
+  and EC50 are illustrative values for this NSCLC pairing only.
+
+parameters:
+  clearance:
+    value: 31.14
+    unit: L/h
+    source: >
+      FDA Docetaxel Injection label (2024), section 12.3; mean 18 L/h/m2
+      multiplied by reference BSA 1.73 m2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/203551s012lbl.pdf
+    population: Adults with solid tumors; reference-BSA conversion
+    evidence: human
+
+  volume_dist:
+    value: 113.0
+    unit: L
+    source: >
+      FDA Docetaxel Injection label (2024), section 12.3, mean steady-state Vd;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/203551s012lbl.pdf
+    population: Adults with solid tumors
+    evidence: human
+
+  emax:
+    value: 0.02
+    unit: 1/h
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative NSCLC simulation only
+    evidence: assumed
+
+  ec50:
+    value: 0.05
+    unit: mg/L
+    source: Demonstration assumption; intended for sensitivity analysis, not treatment prediction
+    population: Illustrative NSCLC simulation only
+    evidence: assumed

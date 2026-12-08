@@ -1,0 +1,18 @@
+name: Cervical squamous-cell carcinoma
+notes: >
+  Growth rate derived from a small pilot study reporting median metabolic
+  tumor-volume doubling time of 302 days. PET metabolic volume is not identical
+  to anatomic volume. K is assumed.
+parameters:
+  growth_rate:
+    value: 0.0000956329
+    unit: 1/h
+    source: Cervical Tumor Volume Doubling Time pilot study; ln(2)/(302*24); https://www.redjournal.org/article/S0360-3016(15)01929-X/abstract
+    population: 8 untreated women with serial PET/CT during treatment delay
+    evidence: human
+  carrying_capacity:
+    value: 1000.0
+    unit: cm3
+    source: Demonstration assumption; pilot did not estimate logistic K
+    population: Illustrative cervical-cancer simulation
+    evidence: assumed

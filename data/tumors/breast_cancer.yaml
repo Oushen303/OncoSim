@@ -1,27 +1,27 @@
-# Breast cancer growth configuration.
-#
-# TEMPLATE - placeholder values, see data/drugs/paclitaxel.yaml.
-#
-# Drug sensitivity (emax, ec50) belongs to a tumor-drug pairing, not to
-# the tumor or the drug alone. A pairing without its own sensitivity
-# data must not inherit another pairing's.
+# Untreated invasive breast-cancer growth configuration.
 
 name: Breast cancer
 notes: >
-  Placeholder configuration. Growth parameters to be estimated from a
-  published growth curve using oncosim.fitting.
+  The early-growth rate is calculated from the median untreated tumor volume
+  doubling time of 141 days: r = ln(2)/(141*24). The source reports substantial
+  subtype variability (46-825 days), so this is a population-level example,
+  not an individual prediction. The study does not identify a logistic
+  carrying capacity; K is therefore an explicit demonstration assumption.
 
 parameters:
   growth_rate:
-    value: 0.0012
+    value: 0.0002048307
     unit: 1/h
-    source: PLACEHOLDER - to be fitted from published data
-    population: PLACEHOLDER
-    evidence: assumed
+    source: >
+      Ryu et al., Eur Radiol. 2014;24:2227-2235, PMID 24895040; derived from
+      reported median TVDT 141 days using r=ln(2)/(TVDT*24);
+      https://pubmed.ncbi.nlm.nih.gov/24895040/
+    population: 66 untreated patients with invasive breast cancer
+    evidence: human
 
   carrying_capacity:
-    value: 500.0
+    value: 1000.0
     unit: cm3
-    source: PLACEHOLDER
-    population: PLACEHOLDER
+    source: Demonstration assumption; the cited imaging study did not estimate logistic K
+    population: Illustrative invasive-breast-cancer simulation
     evidence: assumed

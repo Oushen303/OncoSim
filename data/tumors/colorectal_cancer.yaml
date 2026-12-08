@@ -1,0 +1,18 @@
+name: Colorectal adenocarcinoma
+notes: >
+  Growth rate derived from untreated CT-measured median TVDT of 211 days.
+  Cohort was older and largely nonsurgical/unresectable; generalization is
+  limited. K is assumed.
+parameters:
+  growth_rate:
+    value: 0.0001368774
+    unit: 1/h
+    source: Palm et al., BJS Open 2020, PMID 32996713; ln(2)/(211 days*24); https://pubmed.ncbi.nlm.nih.gov/32996713/
+    population: 43 untreated patients with colon or rectal adenocarcinoma and serial CT
+    evidence: human
+  carrying_capacity:
+    value: 1000.0
+    unit: cm3
+    source: Demonstration assumption; source study did not estimate logistic K
+    population: Illustrative colorectal-cancer simulation
+    evidence: assumed

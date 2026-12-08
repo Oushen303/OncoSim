@@ -1,0 +1,19 @@
+name: Bladder carcinoma
+notes: >
+  Only two progressing tumors in a radiotherapy imaging study had TVDT 93 and
+  108 days. Their mean 100.5 days is used only as an assumed demonstration
+  anchor because observations occurred during/after therapy, not untreated
+  natural history. K is assumed.
+parameters:
+  growth_rate:
+    value: 0.0002873745
+    unit: 1/h
+    source: Demonstration assumption anchored to PMID 2123987; ln(2)/(100.5*24); https://pubmed.ncbi.nlm.nih.gov/2123987/
+    population: Illustrative bladder-cancer reference; not untreated natural history
+    evidence: assumed
+  carrying_capacity:
+    value: 500.0
+    unit: cm3
+    source: Demonstration assumption
+    population: Illustrative bladder-cancer simulation
+    evidence: assumed

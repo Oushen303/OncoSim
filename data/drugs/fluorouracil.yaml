@@ -1,0 +1,38 @@
+name: Fluorouracil
+dose_basis: mg/m2
+notes: >
+  FDA provides indications and regimens but not a single CL/Vd pair. Human PK
+  values are from 115 colorectal-cancer patients given bolus 5-FU and are
+  converted with reference BSA 1.73 m2. 5-FU has nonlinear, schedule-dependent
+  PK and marked DPD-related variability, which this simple model omits.
+parameters:
+  clearance:
+    value: 89.095
+    unit: L/h
+    source: >
+      Gamelin et al., Clin Cancer Res. 2008;14:2749-2755; mean 51.5 L/h/m2
+      times reference BSA 1.73 m2;
+      https://aacrjournals.org/clincancerres/article/14/9/2749/73557/
+    population: 115 colorectal-cancer patients receiving bolus fluorouracil
+    evidence: human
+  volume_dist:
+    value: 31.14
+    unit: L
+    source: >
+      Gamelin et al., Clin Cancer Res. 2008;14:2749-2755; mean 18.0 L/m2
+      times reference BSA 1.73 m2;
+      https://aacrjournals.org/clincancerres/article/14/9/2749/73557/
+    population: 115 colorectal-cancer patients receiving bolus fluorouracil
+    evidence: human
+  emax:
+    value: 0.015
+    unit: 1/h
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative gastrointestinal-cancer simulation only
+    evidence: assumed
+  ec50:
+    value: 1.0
+    unit: mg/L
+    source: Demonstration assumption for sensitivity analysis
+    population: Illustrative gastrointestinal-cancer simulation only
+    evidence: assumed

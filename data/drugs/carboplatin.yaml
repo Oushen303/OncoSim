@@ -1,0 +1,31 @@
+name: Carboplatin
+dose_basis: mg/m2
+notes: >
+  FDA human PK for patients with creatinine clearance about 60 mL/min or
+  greater. Carboplatin dosing is commonly individualized by target AUC and
+  renal function; the fixed mg/m2 case is only the FDA-labeled alternative.
+parameters:
+  clearance:
+    value: 4.4
+    unit: L/h
+    source: FDA KYXATA label (2025), section 12.3; https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219921s000lbl.pdf
+    population: Adults with CrCl approximately 60 mL/min or greater
+    evidence: human
+  volume_dist:
+    value: 16.0
+    unit: L
+    source: FDA KYXATA label (2025), section 12.3; https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219921s000lbl.pdf
+    population: Adults with CrCl approximately 60 mL/min or greater
+    evidence: human
+  emax:
+    value: 0.015
+    unit: 1/h
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative ovarian-cancer simulation only
+    evidence: assumed
+  ec50:
+    value: 0.5
+    unit: mg/L
+    source: Demonstration assumption for sensitivity analysis
+    population: Illustrative ovarian-cancer simulation only
+    evidence: assumed
