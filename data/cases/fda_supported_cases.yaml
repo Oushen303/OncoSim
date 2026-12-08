@@ -1,0 +1,478 @@
+# Tumor-drug pair catalog and example schedules.
+#
+# This is a data manifest. The present repository loads drug and tumor YAML
+# files separately and does not yet include a case-manifest loader. UI/config
+# integration can consume this file later without changing the source data.
+
+schema_version: 1
+reference_bsa_m2: 1.73
+disclaimer: >
+  Educational simulation inputs only. FDA schedules are recorded for source
+  fidelity, not as treatment recommendations. Real dosing requires oncology
+  supervision and patient-specific dose modification.
+
+cases:
+  - id: breast_abraxane
+    display_name: Metastatic breast cancer - albumin-bound paclitaxel
+    tumor_file: data/tumors/breast_cancer.yaml
+    drug_file: data/drugs/paclitaxel.yaml
+    model_scope: labeled single-agent regimen
+    fda_indication_context: >
+      Metastatic breast cancer after failure of combination chemotherapy or
+      relapse within 6 months of adjuvant chemotherapy.
+    schedule:
+      dose_mg_per_m2: 260.0
+      infusion_h: 0.5
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated
+    schedule_source: >
+      FDA ABRAXANE label, section 2.2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/021660s047lbl.pdf
+
+  - id: pancreatic_gemcitabine
+    display_name: Pancreatic adenocarcinoma - gemcitabine
+    tumor_file: data/tumors/pancreatic_adenocarcinoma.yaml
+    drug_file: data/drugs/gemcitabine.yaml
+    model_scope: labeled single-agent regimen
+    fda_indication_context: Single-agent treatment of pancreatic cancer.
+    schedule:
+      dose_mg_per_m2: 1000.0
+      infusion_h: 0.5
+      interval_h: 168.0
+      example_cycles: 7
+      pattern: >
+        Initial phase only: weekly for 7 doses followed by a one-week rest.
+        Subsequent FDA cycles use Days 1, 8, and 15 of each 28-day cycle and
+        are not representable by one indefinitely repeated interval.
+    schedule_source: >
+      FDA Gemcitabine Injection label, section 2.4;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/200795s018lbl.pdf
+
+  - id: nsclc_docetaxel
+    display_name: NSCLC after platinum failure - docetaxel
+    tumor_file: data/tumors/non_small_cell_lung_cancer.yaml
+    drug_file: data/drugs/docetaxel.yaml
+    model_scope: labeled single-agent regimen
+    fda_indication_context: >
+      Locally advanced or metastatic NSCLC after failure of prior
+      platinum-based chemotherapy; monotherapy schedule.
+    schedule:
+      dose_mg_per_m2: 75.0
+      infusion_h: 1.0
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated
+    schedule_source: >
+      FDA Docetaxel Injection label, section 2.2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/203551s012lbl.pdf
+
+  - id: breast_docetaxel
+    display_name: Metastatic breast cancer - docetaxel
+    tumor_file: data/tumors/breast_cancer.yaml
+    drug_file: data/drugs/docetaxel.yaml
+    model_scope: labeled single-agent regimen; 75 mg/m2 selected within FDA range
+    fda_indication_context: >
+      Locally advanced or metastatic breast cancer after failure of prior
+      chemotherapy. FDA gives a 60-100 mg/m2 dose range.
+    schedule:
+      dose_mg_per_m2: 75.0
+      infusion_h: 1.0
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated
+    schedule_source: >
+      FDA Docetaxel Injection label, section 2.1;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/203551s012lbl.pdf
+
+  - id: breast_doxorubicin
+    display_name: Metastatic breast cancer - doxorubicin
+    tumor_file: data/tumors/breast_cancer.yaml
+    drug_file: data/drugs/doxorubicin.yaml
+    model_scope: >
+      Labeled single-agent regimen; IV bolus represented as a 5-minute
+      numerical infusion because the engine requires positive infusion time.
+    fda_indication_context: Metastatic breast cancer; single-agent dose range 60-75 mg/m2.
+    schedule:
+      dose_mg_per_m2: 60.0
+      infusion_h: 0.0833333
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated bolus approximation
+    schedule_source: >
+      FDA Doxorubicin Hydrochloride label, sections 1.2 and 2.2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/050629Orig1s033Correctedlbl.pdf
+
+  - id: breast_gemcitabine_component
+    display_name: Metastatic breast cancer - gemcitabine component
+    tumor_file: data/tumors/breast_cancer.yaml
+    drug_file: data/drugs/gemcitabine.yaml
+    model_scope: >
+      Partial regimen only. FDA indication uses gemcitabine with paclitaxel;
+      the companion paclitaxel effect is not simulated in this case.
+    fda_indication_context: >
+      Metastatic breast cancer after prior anthracycline-containing adjuvant
+      chemotherapy, unless anthracyclines were clinically contraindicated.
+    schedule:
+      dose_mg_per_m2: 1250.0
+      infusion_h: 0.5
+      interval_h: 168.0
+      example_cycles: 2
+      pattern: Days 1 and 8 of each 21-day cycle; component-only example
+    schedule_source: >
+      FDA Gemcitabine Injection label, section 2.2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/200795s018lbl.pdf
+
+  - id: nsclc_pemetrexed
+    display_name: Recurrent non-squamous NSCLC - pemetrexed
+    tumor_file: data/tumors/non_small_cell_lung_cancer.yaml
+    drug_file: data/drugs/pemetrexed.yaml
+    model_scope: labeled single-agent regimen for CrCl at least 45 mL/min
+    fda_indication_context: >
+      Recurrent metastatic non-squamous NSCLC after prior chemotherapy;
+      pemetrexed is not indicated for squamous NSCLC.
+    schedule:
+      dose_mg_per_m2: 500.0
+      infusion_h: 0.1666667
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated
+    schedule_source: >
+      FDA Pemetrexed for Injection label, sections 1.1 and 2.1;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/210661s000lbl.pdf
+
+  - id: nsclc_abraxane_component
+    display_name: NSCLC - albumin-bound paclitaxel component
+    tumor_file: data/tumors/non_small_cell_lung_cancer.yaml
+    drug_file: data/drugs/paclitaxel.yaml
+    model_scope: >
+      Partial regimen only. FDA indication uses ABRAXANE with carboplatin;
+      carboplatin is not simulated in this case.
+    fda_indication_context: >
+      First-line locally advanced or metastatic NSCLC in patients who are not
+      candidates for curative surgery or radiation.
+    schedule:
+      dose_mg_per_m2: 100.0
+      infusion_h: 0.5
+      interval_h: 168.0
+      example_cycles: 3
+      pattern: Days 1, 8, and 15 of a 21-day cycle; component-only example
+    schedule_source: >
+      FDA ABRAXANE label, section 2.3;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/021660s047lbl.pdf
+
+  - id: nsclc_gemcitabine_component
+    display_name: NSCLC - gemcitabine component
+    tumor_file: data/tumors/non_small_cell_lung_cancer.yaml
+    drug_file: data/drugs/gemcitabine.yaml
+    model_scope: >
+      Partial regimen only. FDA indication uses gemcitabine with cisplatin;
+      cisplatin is not simulated in this case.
+    fda_indication_context: Locally advanced or metastatic NSCLC in combination with cisplatin.
+    schedule:
+      dose_mg_per_m2: 1000.0
+      infusion_h: 0.5
+      interval_h: 168.0
+      example_cycles: 3
+      pattern: Days 1, 8, and 15 of a 28-day cycle; component-only example
+    schedule_source: >
+      FDA Gemcitabine Injection label, section 2.3, 28-day schedule;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/200795s018lbl.pdf
+
+  - id: pancreatic_abraxane_component
+    display_name: Pancreatic adenocarcinoma - albumin-bound paclitaxel component
+    tumor_file: data/tumors/pancreatic_adenocarcinoma.yaml
+    drug_file: data/drugs/paclitaxel.yaml
+    model_scope: >
+      Partial regimen only. FDA indication uses ABRAXANE with gemcitabine;
+      gemcitabine is not simulated in this case.
+    fda_indication_context: First-line metastatic adenocarcinoma of the pancreas.
+    schedule:
+      dose_mg_per_m2: 125.0
+      infusion_h: 0.5
+      interval_h: 168.0
+      example_cycles: 3
+      pattern: Days 1, 8, and 15 of a 28-day cycle; component-only example
+    schedule_source: >
+      FDA ABRAXANE label, section 2.4;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/021660s047lbl.pdf
+
+  - id: ovarian_carboplatin
+    display_name: Recurrent ovarian carcinoma - carboplatin
+    tumor_file: data/tumors/ovarian_cancer.yaml
+    drug_file: data/drugs/carboplatin.yaml
+    model_scope: FDA-labeled single-agent fixed-dose alternative; renal/AUC dosing not modeled
+    fda_indication_context: Recurrent advanced ovarian carcinoma after prior chemotherapy.
+    schedule:
+      dose_mg_per_m2: 360.0
+      infusion_h: 0.5
+      interval_h: 672.0
+      example_cycles: 4
+      pattern: repeated every 4 weeks
+    schedule_source: FDA KYXATA label, section 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219921s000lbl.pdf
+
+  - id: ovarian_gemcitabine_component
+    display_name: Ovarian cancer - gemcitabine component
+    tumor_file: data/tumors/ovarian_cancer.yaml
+    drug_file: data/drugs/gemcitabine.yaml
+    model_scope: Partial regimen; FDA-labeled carboplatin companion is omitted
+    fda_indication_context: Advanced ovarian cancer relapsing at least 6 months after platinum therapy.
+    schedule:
+      dose_mg_per_m2: 1000.0
+      infusion_h: 0.5
+      interval_h: 168.0
+      example_cycles: 2
+      pattern: Days 1 and 8 of each 21-day cycle; component-only example
+    schedule_source: FDA Gemcitabine Injection label, section 2.1; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/200795s018lbl.pdf
+
+  - id: ovarian_doxorubicin
+    display_name: Metastatic ovarian carcinoma - doxorubicin
+    tumor_file: data/tumors/ovarian_cancer.yaml
+    drug_file: data/drugs/doxorubicin.yaml
+    model_scope: FDA-listed indication using general single-agent dose; bolus approximated as 5-minute infusion
+    fda_indication_context: Metastatic ovarian carcinoma.
+    schedule:
+      dose_mg_per_m2: 60.0
+      infusion_h: 0.0833333
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated bolus approximation
+    schedule_source: FDA Doxorubicin label, sections 1.2 and 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/050629Orig1s033Correctedlbl.pdf
+
+  - id: ovarian_topotecan
+    display_name: Metastatic ovarian cancer - topotecan
+    tumor_file: data/tumors/ovarian_cancer.yaml
+    drug_file: data/drugs/topotecan.yaml
+    model_scope: FDA-labeled single-agent regimen; first 5 daily doses represented
+    fda_indication_context: Metastatic ovarian cancer after progression on initial or subsequent chemotherapy.
+    schedule:
+      dose_mg_per_m2: 1.5
+      infusion_h: 0.5
+      interval_h: 24.0
+      example_cycles: 5
+      pattern: Days 1-5 of a 21-day cycle
+    schedule_source: FDA Topotecan label, section 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/022453s011lbl.pdf
+
+  - id: ovarian_cisplatin
+    display_name: Advanced ovarian cancer - cisplatin
+    tumor_file: data/tumors/ovarian_cancer.yaml
+    drug_file: data/drugs/cisplatin.yaml
+    model_scope: FDA-labeled dose range; 75 mg/m2 and 2-hour model infusion selected
+    fda_indication_context: Advanced ovarian cancer.
+    schedule:
+      dose_mg_per_m2: 75.0
+      infusion_h: 2.0
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: lower FDA dose bound every 3 weeks; infusion duration is model convention
+    schedule_source: FDA Cisplatin label, section 2.3; https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/018057s092lbl.pdf
+
+  - id: colorectal_irinotecan
+    display_name: Metastatic colorectal cancer - irinotecan
+    tumor_file: data/tumors/colorectal_cancer.yaml
+    drug_file: data/drugs/irinotecan.yaml
+    model_scope: FDA-labeled single-agent weekly course; active SN-38 metabolite omitted
+    fda_indication_context: Metastatic colorectal cancer after fluorouracil-containing therapy.
+    schedule:
+      dose_mg_per_m2: 125.0
+      infusion_h: 1.5
+      interval_h: 168.0
+      example_cycles: 4
+      pattern: Weekly for 4 doses followed by 2-week rest
+    schedule_source: FDA CAMPTOSAR labeling; https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020571Orig1s000rev.pdf
+
+  - id: colorectal_oxaliplatin_component
+    display_name: Colorectal cancer - oxaliplatin component
+    tumor_file: data/tumors/colorectal_cancer.yaml
+    drug_file: data/drugs/oxaliplatin.yaml
+    model_scope: Partial FOLFOX regimen; fluorouracil and leucovorin are omitted
+    fda_indication_context: Stage III colon cancer adjuvant therapy or advanced colorectal cancer.
+    schedule:
+      dose_mg_per_m2: 85.0
+      infusion_h: 2.0
+      interval_h: 336.0
+      example_cycles: 6
+      pattern: repeated every 2 weeks; component-only example
+    schedule_source: FDA Oxaliplatin label, section 2.1; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/022160s016lbl.pdf
+
+  - id: colorectal_fluorouracil_component
+    display_name: Colorectal cancer - fluorouracil infusion component
+    tumor_file: data/tumors/colorectal_cancer.yaml
+    drug_file: data/drugs/fluorouracil.yaml
+    model_scope: Partial regimen; leucovorin and optional oxaliplatin/irinotecan are omitted
+    fda_indication_context: Adenocarcinoma of the colon or rectum.
+    schedule:
+      dose_mg_per_m2: 2400.0
+      infusion_h: 46.0
+      interval_h: 336.0
+      example_cycles: 4
+      pattern: FDA lower infusion bound every 2 weeks; preceding bolus omitted
+    schedule_source: FDA Fluorouracil label, section 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/202668s009lbl.pdf
+
+  - id: gastric_docetaxel_component
+    display_name: Advanced gastric adenocarcinoma - docetaxel component
+    tumor_file: data/tumors/gastric_cancer.yaml
+    drug_file: data/drugs/docetaxel.yaml
+    model_scope: Partial regimen; cisplatin and fluorouracil are omitted
+    fda_indication_context: Untreated advanced gastric adenocarcinoma including gastroesophageal junction.
+    schedule:
+      dose_mg_per_m2: 75.0
+      infusion_h: 1.0
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated every 3 weeks; component-only example
+    schedule_source: FDA Docetaxel label, section 2.4; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/203551s012lbl.pdf
+
+  - id: gastric_doxorubicin
+    display_name: Metastatic gastric carcinoma - doxorubicin
+    tumor_file: data/tumors/gastric_cancer.yaml
+    drug_file: data/drugs/doxorubicin.yaml
+    model_scope: FDA-listed indication using general single-agent dose; bolus approximated
+    fda_indication_context: Metastatic gastric carcinoma.
+    schedule:
+      dose_mg_per_m2: 60.0
+      infusion_h: 0.0833333
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated bolus approximation
+    schedule_source: FDA Doxorubicin label, sections 1.2 and 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/050629Orig1s033Correctedlbl.pdf
+
+  - id: gastric_fluorouracil_component
+    display_name: Gastric adenocarcinoma - fluorouracil component
+    tumor_file: data/tumors/gastric_cancer.yaml
+    drug_file: data/drugs/fluorouracil.yaml
+    model_scope: Partial platinum-containing regimen; 5-day lower-bound example selected
+    fda_indication_context: Gastric adenocarcinoma.
+    schedule:
+      dose_mg_per_m2: 200.0
+      infusion_h: 24.0
+      interval_h: 24.0
+      example_cycles: 5
+      pattern: Illustrative 5-day course at FDA lower daily dose bound; component only
+    schedule_source: FDA Fluorouracil label, section 2.4; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/202668s009lbl.pdf
+
+  - id: prostate_docetaxel_component
+    display_name: Metastatic castration-resistant prostate cancer - docetaxel
+    tumor_file: data/tumors/prostate_cancer.yaml
+    drug_file: data/drugs/docetaxel.yaml
+    model_scope: Partial regimen; continuously administered prednisone is omitted
+    fda_indication_context: Metastatic castration-resistant prostate cancer with prednisone.
+    schedule:
+      dose_mg_per_m2: 75.0
+      infusion_h: 1.0
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated every 3 weeks; docetaxel component only
+    schedule_source: FDA Docetaxel label, section 2.3; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/203551s012lbl.pdf
+
+  - id: head_neck_docetaxel_component
+    display_name: Locally advanced HNSCC - docetaxel component
+    tumor_file: data/tumors/head_neck_squamous_cell_carcinoma.yaml
+    drug_file: data/drugs/docetaxel.yaml
+    model_scope: Partial induction regimen; cisplatin, fluorouracil, and radiotherapy are omitted
+    fda_indication_context: Induction treatment of locally advanced head and neck squamous-cell carcinoma.
+    schedule:
+      dose_mg_per_m2: 75.0
+      infusion_h: 1.0
+      interval_h: 504.0
+      example_cycles: 3
+      pattern: repeated every 3 weeks; component-only example
+    schedule_source: FDA Docetaxel label, section 2.5; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/203551s012lbl.pdf
+
+  - id: mesothelioma_pemetrexed_component
+    display_name: Malignant pleural mesothelioma - pemetrexed component
+    tumor_file: data/tumors/pleural_mesothelioma.yaml
+    drug_file: data/drugs/pemetrexed.yaml
+    model_scope: Partial regimen; FDA-labeled cisplatin companion is omitted
+    fda_indication_context: Unresectable malignant pleural mesothelioma not amenable to curative surgery.
+    schedule:
+      dose_mg_per_m2: 500.0
+      infusion_h: 0.1666667
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: repeated every 3 weeks; component-only example
+    schedule_source: FDA Pemetrexed label, sections 1.2 and 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/210661s000lbl.pdf
+
+  - id: sclc_topotecan
+    display_name: Platinum-sensitive small-cell lung cancer - topotecan
+    tumor_file: data/tumors/small_cell_lung_cancer.yaml
+    drug_file: data/drugs/topotecan.yaml
+    model_scope: FDA-labeled single-agent regimen; first 5 daily doses represented
+    fda_indication_context: Platinum-sensitive SCLC progressing at least 60 days after first-line therapy.
+    schedule:
+      dose_mg_per_m2: 1.5
+      infusion_h: 0.5
+      interval_h: 24.0
+      example_cycles: 5
+      pattern: Days 1-5 of a 21-day cycle
+    schedule_source: FDA Topotecan label, section 2.3; https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/022453s011lbl.pdf
+
+  - id: sclc_etoposide_component
+    display_name: Small-cell lung cancer - etoposide component
+    tumor_file: data/tumors/small_cell_lung_cancer.yaml
+    drug_file: data/drugs/etoposide.yaml
+    model_scope: Partial first-line regimen; cisplatin is omitted and 1-hour infusion selected within FDA range
+    fda_indication_context: First-line SCLC in combination with cisplatin.
+    schedule:
+      dose_mg_per_m2: 50.0
+      infusion_h: 1.0
+      interval_h: 24.0
+      example_cycles: 5
+      pattern: Daily for 5 days; component-only example
+    schedule_source: FDA ETOPOPHOS label, section 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/020457s020lbl.pdf
+
+  - id: cervical_topotecan_component
+    display_name: Recurrent or persistent cervical cancer - topotecan component
+    tumor_file: data/tumors/cervical_cancer.yaml
+    drug_file: data/drugs/topotecan.yaml
+    model_scope: Partial regimen; FDA-labeled cisplatin companion is omitted
+    fda_indication_context: Stage IV-B, recurrent, or persistent cervical cancer not amenable to curative treatment.
+    schedule:
+      dose_mg_per_m2: 0.75
+      infusion_h: 0.5
+      interval_h: 24.0
+      example_cycles: 3
+      pattern: Days 1-3 of a 21-day cycle; component-only example
+    schedule_source: FDA Topotecan label, section 2.4; https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/022453s011lbl.pdf
+
+  - id: testicular_etoposide_component
+    display_name: Refractory testicular tumor - etoposide component
+    tumor_file: data/tumors/testicular_germ_cell_tumor.yaml
+    drug_file: data/drugs/etoposide.yaml
+    model_scope: Partial multidrug regimen; 100 mg/m2 and 1-hour infusion selected within FDA ranges
+    fda_indication_context: Refractory testicular tumors in combination with other chemotherapeutic drugs.
+    schedule:
+      dose_mg_per_m2: 100.0
+      infusion_h: 1.0
+      interval_h: 24.0
+      example_cycles: 5
+      pattern: Days 1-5; component-only example
+    schedule_source: FDA ETOPOPHOS label, section 2.1; https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/020457s020lbl.pdf
+
+  - id: testicular_cisplatin
+    display_name: Advanced testicular cancer - cisplatin
+    tumor_file: data/tumors/testicular_germ_cell_tumor.yaml
+    drug_file: data/drugs/cisplatin.yaml
+    model_scope: FDA-labeled cisplatin schedule; clinical multidrug context not represented
+    fda_indication_context: Advanced testicular cancer.
+    schedule:
+      dose_mg_per_m2: 20.0
+      infusion_h: 2.0
+      interval_h: 24.0
+      example_cycles: 5
+      pattern: Daily for 5 days; 2-hour model infusion convention
+    schedule_source: FDA Cisplatin label, section 2.2; https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/018057s092lbl.pdf
+
+  - id: bladder_cisplatin
+    display_name: Advanced bladder cancer - cisplatin
+    tumor_file: data/tumors/bladder_cancer.yaml
+    drug_file: data/drugs/cisplatin.yaml
+    model_scope: FDA-labeled dose range; lower bound and 2-hour model infusion selected
+    fda_indication_context: Advanced bladder cancer.
+    schedule:
+      dose_mg_per_m2: 50.0
+      infusion_h: 2.0
+      interval_h: 504.0
+      example_cycles: 4
+      pattern: Lower FDA dose bound every 3 weeks; infusion duration is model convention
+    schedule_source: FDA Cisplatin label, section 2.4; https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/018057s092lbl.pdf
