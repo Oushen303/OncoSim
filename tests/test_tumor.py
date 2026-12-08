@@ -59,5 +59,45 @@ def test_log_state_rhs_matches_logistic_without_drug():
     assert derivative[0] == pytest.approx(expected)
 
 
-# TODO: a negative concentration is rejected or clamped
-# TODO: tumor volume stays strictly positive under heavy treatment
+def test_negative_concentration_is_clamped_to_zero():
+    '''A tiny solver undershoot cannot create a negative drug effect.'''
+    effect = tumor.drug_effect(-1e-12, emax=0.05, ec50=1.0)
+    assert effect == pytest.approx(0.0)
+
+
+def test_drug_effect_supports_numpy_arrays():
+    '''The Emax equation operates elementwise on a concentration curve.'''
+    effect = tumor.drug_effect(
+        np.array([0.0, 1.0, 1e6]), emax=0.05, ec50=1.0)
+    assert np.allclose(effect, np.array([0.0, 0.025, 0.05]),
+                       rtol=1e-4)
+
+
+@pytest.mark.parametrize(
+    'kwargs',
+    [
+        {'emax': -0.01, 'ec50': 1.0},
+        {'emax': 0.05, 'ec50': 0.0},
+    ],
+)
+def test_drug_effect_rejects_invalid_parameters(kwargs):
+    '''Negative Emax and nonpositive EC50 are undefined in this model.'''
+    with pytest.raises(ValueError):
+        tumor.drug_effect(1.0, **kwargs)
+
+
+@pytest.mark.parametrize(
+    'kwargs',
+    [
+        {'t0_volume': 0.0, 'growth_rate': 0.01,
+         'carrying_capacity': 1000.0},
+        {'t0_volume': 10.0, 'growth_rate': -0.01,
+         'carrying_capacity': 1000.0},
+        {'t0_volume': 10.0, 'growth_rate': 0.01,
+         'carrying_capacity': 0.0},
+    ],
+)
+def test_logistic_solution_rejects_invalid_parameters(kwargs):
+    '''The logistic model requires a positive state and capacity.'''
+    with pytest.raises(ValueError):
+        tumor.logistic_analytic(t=1.0, **kwargs)
