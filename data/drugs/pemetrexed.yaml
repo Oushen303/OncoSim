@@ -1,0 +1,43 @@
+# Pemetrexed configuration for the non-squamous NSCLC example.
+
+name: Pemetrexed
+dose_basis: mg/m2
+notes: >
+  FDA PK values are for patients with normal renal function. Pemetrexed
+  clearance decreases as renal function decreases, but the current patient
+  model does not contain creatinine clearance. Emax and EC50 are illustrative
+  direct-effect values for the non-squamous NSCLC pairing only.
+
+parameters:
+  clearance:
+    value: 5.508
+    unit: L/h
+    source: >
+      FDA Pemetrexed for Injection label (2024), section 12.3; converted from
+      91.8 mL/min to 5.508 L/h;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/210661s000lbl.pdf
+    population: Cancer patients with normal renal function (CrCl 90 mL/min)
+    evidence: human
+
+  volume_dist:
+    value: 16.1
+    unit: L
+    source: >
+      FDA Pemetrexed for Injection label (2024), section 12.3, steady-state Vd;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/210661s000lbl.pdf
+    population: Adults with solid tumors
+    evidence: human
+
+  emax:
+    value: 0.015
+    unit: 1/h
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative non-squamous NSCLC simulation only
+    evidence: assumed
+
+  ec50:
+    value: 0.1
+    unit: mg/L
+    source: Demonstration assumption; intended for sensitivity analysis, not treatment prediction
+    population: Illustrative non-squamous NSCLC simulation only
+    evidence: assumed

@@ -1,0 +1,47 @@
+# Conventional doxorubicin hydrochloride configuration.
+
+name: Doxorubicin
+dose_basis: mg/m2
+notes: >
+  FDA reports multiphasic disposition and ranges for CL and Vd. OncoSim uses
+  the midpoint of each range, converted with a reference BSA of 1.73 m2, as
+  effective one-compartment inputs. The FDA single-agent administration is an
+  IV dose rather than a defined infusion; the case catalog uses a short
+  numerical infusion to approximate a bolus. Emax and EC50 are illustrative
+  values for the breast-cancer pairing only.
+
+parameters:
+  clearance:
+    value: 58.8027
+    unit: L/h
+    source: >
+      FDA Doxorubicin Hydrochloride label (2024), section 12.3; midpoint of
+      324-809 mL/min/m2 converted to 33.99 L/h/m2, then multiplied by reference
+      BSA 1.73 m2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/050629Orig1s033Correctedlbl.pdf
+    population: Adults with various tumor types; reference-BSA conversion
+    evidence: human
+
+  volume_dist:
+    value: 1749.895
+    unit: L
+    source: >
+      FDA Doxorubicin Hydrochloride label (2024), section 12.3; midpoint of
+      809-1214 L/m2 multiplied by reference BSA 1.73 m2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/050629Orig1s033Correctedlbl.pdf
+    population: Adults with various tumor types; reference-BSA conversion
+    evidence: human
+
+  emax:
+    value: 0.02
+    unit: 1/h
+    source: Demonstration assumption; FDA states that exposure-response is unknown
+    population: Illustrative metastatic-breast-cancer simulation only
+    evidence: assumed
+
+  ec50:
+    value: 0.05
+    unit: mg/L
+    source: Demonstration assumption; intended for sensitivity analysis, not treatment prediction
+    population: Illustrative metastatic-breast-cancer simulation only
+    evidence: assumed
