@@ -1,0 +1,30 @@
+name: Irinotecan
+dose_basis: mg/m2
+notes: >
+  Human PK following 125 mg/m2 over 90 minutes. The active SN-38 metabolite is
+  not represented by the current one-compartment parent-drug model.
+parameters:
+  clearance:
+    value: 23.009
+    unit: L/h
+    source: DailyMed CAMPTOSAR label, table 9; 13.3 L/h/m2 times reference BSA 1.73 m2; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e518dfc6-7e93-4fee-a66c-51e1ab71c056
+    population: 64 adults with solid tumors receiving 125 mg/m2
+    evidence: human
+  volume_dist:
+    value: 190.3
+    unit: L
+    source: DailyMed CAMPTOSAR label, table 9; 110 L/m2 times reference BSA 1.73 m2; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e518dfc6-7e93-4fee-a66c-51e1ab71c056
+    population: 64 adults with solid tumors receiving 125 mg/m2
+    evidence: human
+  emax:
+    value: 0.02
+    unit: 1/h
+    source: Demonstration assumption; SN-38-mediated delayed effects are not modeled
+    population: Illustrative colorectal-cancer simulation only
+    evidence: assumed
+  ec50:
+    value: 0.1
+    unit: mg/L
+    source: Demonstration assumption for sensitivity analysis
+    population: Illustrative colorectal-cancer simulation only
+    evidence: assumed

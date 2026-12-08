@@ -1,0 +1,31 @@
+name: Etoposide
+dose_basis: mg/m2
+notes: >
+  Midpoints of FDA PK ranges are converted using reference BSA 1.73 m2.
+  Exposure depends on renal function and protein binding; current model omits
+  these covariates.
+parameters:
+  clearance:
+    value: 2.6988
+    unit: L/h
+    source: FDA Etoposide label (2026), section 12.3; midpoint 26 mL/min/m2 times 60/1000 times BSA 1.73; https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/220200Orig1s000lbl.pdf
+    population: Adults receiving IV etoposide
+    evidence: human
+  volume_dist:
+    value: 20.76
+    unit: L
+    source: FDA Etoposide label (2026), section 12.3; midpoint 12 L/m2 times BSA 1.73; https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/220200Orig1s000lbl.pdf
+    population: Adults receiving IV etoposide
+    evidence: human
+  emax:
+    value: 0.02
+    unit: 1/h
+    source: Demonstration assumption; FDA states exposure-response is unknown
+    population: Illustrative testicular or small-cell-lung-cancer simulation
+    evidence: assumed
+  ec50:
+    value: 0.5
+    unit: mg/L
+    source: Demonstration assumption for sensitivity analysis
+    population: Illustrative testicular or small-cell-lung-cancer simulation
+    evidence: assumed

@@ -1,0 +1,31 @@
+name: Topotecan
+dose_basis: mg/m2
+notes: >
+  Regimen and qualitative PK are from FDA labeling. Numeric CL and Vd are from
+  the EMA regulatory assessment because the FDA label does not state a single
+  pair. PK is multiexponential and renal-function dependent.
+parameters:
+  clearance:
+    value: 60.0
+    unit: L/h
+    source: EMA Topotecan Actavis assessment; approximately 1000 mL/min converted to 60 L/h; https://www.ema.europa.eu/en/documents/assessment-report/topotecan-actavis-epar-public-assessment-report_en.pdf
+    population: Adults with solid tumors receiving IV topotecan
+    evidence: human
+  volume_dist:
+    value: 130.0
+    unit: L
+    source: EMA Topotecan Actavis assessment; https://www.ema.europa.eu/en/documents/assessment-report/topotecan-actavis-epar-public-assessment-report_en.pdf
+    population: Adults with solid tumors receiving IV topotecan
+    evidence: human
+  emax:
+    value: 0.02
+    unit: 1/h
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative ovarian, SCLC, or cervical-cancer simulation
+    evidence: assumed
+  ec50:
+    value: 0.01
+    unit: mg/L
+    source: Demonstration assumption for sensitivity analysis
+    population: Illustrative ovarian, SCLC, or cervical-cancer simulation
+    evidence: assumed
