@@ -2,9 +2,9 @@
 
 An interactive simulator that couples a pharmacokinetic (PK) model of
 drug disposition with a pharmacodynamic (PD) model of tumor growth.
-Pick a tumor type and a drug, enter a virtual patient profile, set a
-dosing schedule, and watch plasma concentration and tumor volume evolve
-over time.
+Pick a cancer and a drug (30 FDA-supported pairs), enter a virtual
+patient profile, adjust the dosing schedule, and watch plasma
+concentration and tumor volume evolve over time.
 
 **EN.540.635 Software Carpentry, Fall 2026 — final project.**
 Authors: Ou Shen, Lu Li.
@@ -17,7 +17,10 @@ Authors: Ou Shen, Lu Li.
 ## Status
 
 Complete. The engine, the interface and the test suite are finished.
-The parameter values are still placeholders (see Parameter provenance).
+The data set has 30 tumor-drug cases built from 12 drugs and 13 tumors.
+Clearance, volume of distribution and most growth rates come from FDA
+labels or human studies; Emax, EC50 and the carrying capacity are
+demonstration assumptions (see Parameter provenance).
 
 ## Installation
 
@@ -38,6 +41,13 @@ Launch the interface:
 ```bash
 streamlit run app.py
 ```
+
+The page starts with two lists, Cancer and Drug. The drug list only
+shows drugs that have an FDA case for the chosen cancer. Choosing a pair
+fills in its FDA example schedule (dose, infusion time, days between
+doses, number of doses); every number can still be changed. Weight, height and
+tumor size can be entered in kg/cm or lb/in. Below the inputs are the
+results, a dose comparison and a sensitivity analysis.
 
 Or drive the engine directly:
 
@@ -116,7 +126,22 @@ based on the weakest evidence class behind the scenario, so a
 simulation resting on one assumed parameter is never presented as if
 it rested on human data.
 
-Configurations: `data/drugs/*.yaml`, `data/tumors/*.yaml`.
+Configurations: `data/drugs/*.yaml` (12 drugs), `data/tumors/*.yaml`
+(13 tumors) and `data/cases/fda_supported_cases.yaml` (30 cases with
+their example schedules). Sources and derivations are in
+`docs/DATA_SOURCES.md` and `docs/DATA_CATALOG_30.md`.
+
+| Parameter | Evidence class in the current data |
+|---|---|
+| `CL`, `Vd` | `human` for all 12 drugs (FDA labels) |
+| `r` | `human` for 11 tumors, `assumed` for 2 |
+| `Emax`, `EC50`, `K` | `assumed` everywhere |
+
+Because every case contains assumed values, every run is labeled as
+showing how the model behaves, not as a prediction. The model also
+gives one dose at a fixed interval, so a schedule such as "Days 1, 8
+and 15 of a 28-day cycle" is approximated; the interface prints the
+real schedule under the two lists.
 
 ## Project layout
 
@@ -134,8 +159,8 @@ oncosim/
   plotting.py     Plotly figures
   interpret.py    short plain-language summary of a run
 app.py            Streamlit interface (view only, no model logic)
-data/             parameter configurations
-docs/             division of work, model equations
+data/             drug and tumor parameters, 30-case list (data/cases)
+docs/             division of work, model equations, data sources
 tests/            pytest suite
 ```
 
@@ -170,8 +195,8 @@ statistical inference from data.
 
 | | |
 |---|---|
-| Lu Li | PK/PD equations, dosing module, numerical simulation, parameter fitting, parameter data, model validation |
-| Ou Shen | Streamlit interface, configuration and provenance checks, patient profile, visualization, sensitivity analysis, export |
+| Lu Li | PK/PD equations, dosing module, numerical simulation, parameter fitting, parameter data and the 30-case catalog, model validation |
+| Ou Shen | Streamlit interface and case selection, configuration and provenance checks, patient profile, visualization, sensitivity analysis, export |
 | Both | README, presentation |
 
 ## References
@@ -190,5 +215,5 @@ statistical inference from data.
 - National Cancer Institute drug information pages, for treatment
   context: https://www.cancer.gov/about-cancer/treatment/drugs
 
-The parameter values in `data/` are placeholders and do not come from
-the references above.
+Each value in `data/` names its own source (an FDA label, a human
+study, or "demonstration assumption"); see `docs/DATA_SOURCES.md`.

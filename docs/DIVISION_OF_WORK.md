@@ -5,7 +5,8 @@ the owner edits it. If you need a change in the other person's file,
 ask for it.
 
 - **Lu Li (A)** - the engine: dosing, PK, tumor growth, the coupled
-  simulation, metrics, parameter fitting, and the parameter data.
+  simulation, metrics, parameter fitting, the parameter data and the
+  30-case catalog.
 - **Ou Shen (B)** - the interface and configuration: the Streamlit app,
   loading and checking the data files, the virtual patient, plots,
   sensitivity analysis and the short summary of a run.
@@ -14,7 +15,7 @@ ask for it.
 
 | Owner | Files |
 |---|---|
-| **Lu Li** | `oncosim/dosing.py`, `oncosim/pk.py`, `oncosim/tumor.py`, `oncosim/simulate.py`, `oncosim/metrics.py`, `oncosim/fitting.py`, `data/**`, `docs/MODEL_EQUATIONS.md`, `tests/test_dosing.py`, `tests/test_pk.py`, `tests/test_tumor.py`, `tests/test_simulate.py`, `tests/test_fitting.py` |
+| **Lu Li** | `oncosim/dosing.py`, `oncosim/pk.py`, `oncosim/tumor.py`, `oncosim/simulate.py`, `oncosim/metrics.py`, `oncosim/fitting.py`, `data/**`, `docs/MODEL_EQUATIONS.md`, `docs/DATA_SOURCES.md`, `docs/DATA_CATALOG_30.md`, `tests/test_dosing.py`, `tests/test_pk.py`, `tests/test_tumor.py`, `tests/test_simulate.py`, `tests/test_fitting.py`, `tests/test_data_catalog.py` |
 | **Ou Shen** | `app.py`, `.streamlit/config.toml`, `oncosim/config.py`, `oncosim/patient.py`, `oncosim/plotting.py`, `oncosim/sensitivity.py`, `oncosim/interpret.py`, `tests/test_config.py`, `tests/test_patient.py`, `tests/test_plotting.py`, `tests/test_sensitivity.py`, `tests/test_interpret.py`, `tests/test_app.py` |
 | **Shared** | `README.md`, `docs/DIVISION_OF_WORK.md`, `tests/conftest.py`, `requirements.txt`, `pytest.ini`, `.flake8`, `.gitignore` |
 
@@ -34,18 +35,24 @@ code.
 - Cmax, AUC, final tumor volume and percent change (`metrics.py`).
 - Fitting r and K to a tumor growth curve (`fitting.py`).
 - The model equations document (`docs/MODEL_EQUATIONS.md`).
-- The parameter values and their sources (`data/**`, since 12/8).
+- The parameter values and their sources (`data/**`, since 12/8):
+  12 drugs, 13 tumors and 30 FDA-supported tumor-drug cases with
+  example schedules (`data/cases/fda_supported_cases.yaml`), documented
+  in `docs/DATA_SOURCES.md` and `docs/DATA_CATALOG_30.md`.
 
 **Ou Shen**
 
 - Project skeleton: module layout, interfaces and the first tests
   (12/1).
 - Loading the YAML files and checking every parameter: value, unit,
-  source, population and evidence (`config.py`).
+  source, population and evidence; loading the case list
+  (`config.py`).
 - Virtual patient, body surface area (Du Bois), range checks, and
   pounds/inches to kg/cm (`patient.py`).
 - Streamlit app: one page with the inputs at the top, then results,
   dose comparison and sensitivity analysis, CSV download (`app.py`).
+  The cancer and drug lists come from the case list, and choosing a
+  pair fills in its FDA example schedule.
 - Plots (`plotting.py`).
 - Sensitivity analysis: Latin hypercube sampling and Spearman ranking
   (`sensitivity.py`).
@@ -71,8 +78,9 @@ For each of the six parameters (CL, Vd, Emax, EC50, r, K) Lu Li gives:
 
 The file has to pass the checks in `config.py`, or it does not load.
 
-Status on 12/8: all six values are still placeholders, marked
-`assumed`.
+Status on 12/8: CL and Vd are `human` for all 12 drugs; r is `human`
+for 11 of the 13 tumors; Emax, EC50 and K are `assumed` everywhere.
+`tests/test_data_catalog.py` checks the catalog.
 
 ## The contract
 
@@ -102,8 +110,11 @@ both sides agree.
 
 ## Open items (12/8)
 
-- Parameter values with sources (Lu Li). Until then the app says that
-  every run is based on assumed values.
+- Emax, EC50 and K are still assumptions, so the app says that every
+  run shows model behavior, not a prediction (Lu Li, data).
+- `docs/DATA_SOURCES.md` and the header of
+  `data/cases/fda_supported_cases.yaml` still say there is no case
+  loader; `config.load_cases` and the app now use the file (Lu Li).
 - `fitting.py` has not been run on real tumor data yet (Lu Li).
 - `simulate.py` still has a fallback from before `Patient.validate`
   existed. It can be removed (Lu Li).
