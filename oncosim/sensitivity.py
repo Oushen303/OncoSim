@@ -36,17 +36,24 @@ def latin_hypercube(bounds, n_samples, seed=0):
         samples: *list, dict*
             One dict of parameter values per sample.
     '''
-    # Sorted, so the same seed always gives the same samples
+    # Sorted, so the same seed always gives the same samples.
+    # A parameter with low == high (ex. a value of 0) is kept fixed.
     names = sorted(bounds)
-    lows = [bounds[name][0] for name in names]
-    highs = [bounds[name][1] for name in names]
-
-    sampler = qmc.LatinHypercube(d=len(names), seed=seed)
-    points = qmc.scale(sampler.random(n_samples), lows, highs)
+    varied = [name for name in names if bounds[name][0] < bounds[name][1]]
+    if varied:
+        lows = [bounds[name][0] for name in varied]
+        highs = [bounds[name][1] for name in varied]
+        sampler = qmc.LatinHypercube(d=len(varied), seed=seed)
+        points = qmc.scale(sampler.random(n_samples), lows, highs)
 
     samples = []
-    for row in points:
-        samples.append(dict(zip(names, row)))
+    for i in range(n_samples):
+        sample = {}
+        for name in names:
+            sample[name] = bounds[name][0]
+        if varied:
+            sample.update(zip(varied, points[i]))
+        samples.append(sample)
     return samples
 
 

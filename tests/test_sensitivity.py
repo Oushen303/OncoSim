@@ -34,6 +34,18 @@ def test_same_seed_gives_same_samples():
         latin_hypercube(BOUNDS, 5, seed=2)
 
 
+def test_range_of_zero_width_stays_fixed():
+    # a parameter that is 0 gives the range (0, 0) and must not break
+    samples = latin_hypercube({'clearance': (10.0, 20.0),
+                               'emax': (0.0, 0.0)}, 10)
+    assert len(samples) == 10
+    for sample in samples:
+        assert sample['emax'] == 0.0
+        assert 10.0 <= sample['clearance'] <= 20.0
+    # nothing to vary at all
+    assert latin_hypercube({'emax': (0.0, 0.0)}, 3) == [{'emax': 0.0}] * 3
+
+
 def test_tornado_ranks_and_signs():
     # the result goes up with 'rises', down with 'falls', and does not
     # depend on 'noise'

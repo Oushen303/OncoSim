@@ -116,6 +116,10 @@ class DrugConfig:
             return dose * bsa_m2
         return dose
 
+    def parameters(self):
+        '''The four parameters of the drug, as a list.'''
+        return [self.clearance, self.volume_dist, self.emax, self.ec50]
+
 
 @dataclass
 class TumorConfig:
@@ -215,8 +219,11 @@ def read_parameter(name, entry):
 
         param: *Parameter*
     '''
+    if not isinstance(entry, dict):
+        raise ConfigError("'%s' needs value, unit, source, population and "
+                          "evidence" % name)
     for key in REQUIRED_KEYS:
-        if entry.get(key) in (None, ''):
+        if entry.get(key) is None or str(entry[key]).strip() == '':
             raise ConfigError("'%s' is missing '%s'" % (name, key))
 
     try:
@@ -264,7 +271,7 @@ def read_file(path, fields):
         except yaml.YAMLError:
             raise ConfigError('%s is not valid YAML' % path)
     if not isinstance(data, dict) or 'name' not in data \
-            or 'parameters' not in data:
+            or not isinstance(data.get('parameters'), dict):
         raise ConfigError("%s needs 'name' and 'parameters'" % path)
 
     params = {}
@@ -314,3 +321,51 @@ def load_tumor(path):
     return TumorConfig(data['name'], params['growth_rate'],
                        params['carrying_capacity'],
                        data.get('notes', '').strip())
+
+
+# Keys every case in data/cases/*.yaml must have
+CASE_KEYS = ('id', 'display_name', 'tumor_file', 'drug_file', 'model_scope',
+             'schedule')
+SCHEDULE_KEYS = ('dose_mg_per_m2', 'infusion_h', 'interval_h',
+                 'example_cycles')
+
+
+def load_cases(path):
+    '''
+    Load the list of tumor-drug cases with their example schedules.
+
+    **Parameters**
+
+        path: *str*
+            Ex. 'data/cases/fda_supported_cases.yaml'.
+
+    **Returns**
+
+        cases: *list, dict*
+            One dict per case, as written in the file.
+    '''
+    if not os.path.isfile(path):
+        raise ConfigError('no case file at %s' % path)
+    with open(path) as f:
+        try:
+            data = yaml.safe_load(f)
+        except yaml.YAMLError:
+            raise ConfigError('%s is not valid YAML' % path)
+    if not isinstance(data, dict) or not isinstance(data.get('cases'), list):
+        raise ConfigError("%s needs a list called 'cases'" % path)
+
+    for case in data['cases']:
+        if not isinstance(case, dict):
+            raise ConfigError('%s: each case needs keys like id and schedule'
+                              % path)
+        for key in CASE_KEYS:
+            if key not in case:
+                raise ConfigError('%s: a case is missing %s' % (path, key))
+        if not isinstance(case['schedule'], dict):
+            raise ConfigError('%s: case %s has no schedule'
+                              % (path, case['id']))
+        for key in SCHEDULE_KEYS:
+            if key not in case['schedule']:
+                raise ConfigError('%s: case %s is missing %s'
+                                  % (path, case['id'], key))
+    return data['cases']

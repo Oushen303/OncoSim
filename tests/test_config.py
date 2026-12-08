@@ -9,7 +9,8 @@ import pytest
 import yaml
 
 from oncosim.config import (DRUG_FIELDS, TUMOR_FIELDS, CaseConfig,
-                            ConfigError, Evidence, load_drug, load_tumor)
+                            ConfigError, Evidence, load_cases, load_drug,
+                            load_tumor)
 from oncosim.dosing import DosingSchedule
 from oncosim.simulate import simulate
 
@@ -171,3 +172,84 @@ def test_engine_uses_every_override(simple_patient, simple_case):
     for name in DRUG_FIELDS + TUMOR_FIELDS:
         symbol = case.effective(name).name
         assert result.provenance[symbol] == 'override ' + name
+
+
+def write_yaml(tmp_path, data, name='drug.yaml'):
+    '''Write any data to a YAML file and return its path.'''
+    path = tmp_path / name
+    path.write_text(yaml.safe_dump(data))
+    return str(path)
+
+
+def test_empty_entry_fails(tmp_path):
+    config = copy.deepcopy(GOOD_DRUG)
+    config['parameters']['clearance'] = None
+    with pytest.raises(ConfigError):
+        load_drug(write_yaml(tmp_path, config))
+
+
+def test_empty_parameters_fails(tmp_path):
+    config = copy.deepcopy(GOOD_DRUG)
+    config['parameters'] = None
+    with pytest.raises(ConfigError):
+        load_drug(write_yaml(tmp_path, config))
+
+
+def test_blank_source_fails(tmp_path):
+    with pytest.raises(ConfigError):
+        load_drug(write_drug(tmp_path, 'clearance', 'source', '   '))
+
+
+def test_parameters_lists_the_drug_values(tmp_path):
+    drug = load_drug(write_drug(tmp_path))
+    names = [parameter.name for parameter in drug.parameters()]
+    assert names == ['CL', 'Vd', 'Emax', 'EC50']
+
+
+GOOD_CASE = {
+    'id': 'test_case',
+    'display_name': 'Test case',
+    'tumor_file': 'tumor.yaml',
+    'drug_file': 'drug.yaml',
+    'model_scope': 'test only',
+    'schedule': {'dose_mg_per_m2': 100.0, 'infusion_h': 1.0,
+                 'interval_h': 168.0, 'example_cycles': 3},
+}
+
+
+def test_shipped_cases_load():
+    cases = load_cases('data/cases/fda_supported_cases.yaml')
+    assert len(cases) == 30
+    for case in cases:
+        load_tumor(case['tumor_file'])
+        drug = load_drug(case['drug_file'])
+        assert drug.dose_basis == 'mg/m2'
+
+
+def test_good_case_list_loads(tmp_path):
+    cases = load_cases(write_yaml(tmp_path, {'cases': [GOOD_CASE]}))
+    assert cases[0]['schedule']['interval_h'] == 168.0
+
+
+@pytest.mark.parametrize('key', ['drug_file', 'schedule'])
+def test_case_with_missing_key_fails(tmp_path, key):
+    case = copy.deepcopy(GOOD_CASE)
+    del case[key]
+    with pytest.raises(ConfigError):
+        load_cases(write_yaml(tmp_path, {'cases': [case]}))
+
+
+def test_schedule_with_missing_dose_fails(tmp_path):
+    case = copy.deepcopy(GOOD_CASE)
+    del case['schedule']['dose_mg_per_m2']
+    with pytest.raises(ConfigError):
+        load_cases(write_yaml(tmp_path, {'cases': [case]}))
+
+
+def test_broken_case_list_fails(tmp_path):
+    with pytest.raises(ConfigError):
+        load_cases(str(tmp_path / 'missing.yaml'))
+    with pytest.raises(ConfigError):
+        load_cases(write_yaml(tmp_path, {'cases': None}))
+    with pytest.raises(ConfigError):
+        load_cases(write_yaml(tmp_path, {'cases': ['not a case']}))
