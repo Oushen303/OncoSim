@@ -1,0 +1,8 @@
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+textColor = "#182A29"
+font = "sans serif"

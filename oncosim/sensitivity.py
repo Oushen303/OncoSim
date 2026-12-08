@@ -1,96 +1,109 @@
 '''
 Sensitivity analysis.
 
-Varying one parameter at a time says nothing about what happens when
-several are uncertain together, which is the realistic case here. The
-parameter space is therefore sampled jointly with a Latin hypercube,
-which covers each dimension evenly with far fewer runs than a grid.
+Several parameters are changed at the same time (Latin hypercube
+sampling), one simulation is run per sample, and the parameters are
+ranked by their Spearman rank correlation with a result.
 
-The spread produced by this analysis is a scenario range. It is not a
-confidence interval: it reflects the ranges assumed for the inputs,
-not a statistical inference from data.
+The spread only comes from the ranges we chose, so it is a scenario
+range, not a confidence interval.
 '''
 
+import pandas as pd
+from scipy.stats import qmc, spearmanr
 
-# The columns of a tornado ranking. Pinned here so that plotting and
-# sensitivity cannot drift apart: 'influence' is a signed measure in
-# [-1, 1], negative meaning the metric falls as the parameter rises.
-TORNADO_COLUMNS = ('parameter', 'influence')
+from oncosim.simulate import simulate
+
+# The result columns added by run_sweep (same keys as result.metrics)
+METRIC_COLUMNS = ['cmax_mg_L', 'auc_mg_h_L', 'final_volume_cm3',
+                  'change_percent']
 
 
 def latin_hypercube(bounds, n_samples, seed=0):
     '''
-    Draw a Latin hypercube sample over the given parameter ranges.
+    Latin hypercube samples: each range is cut into n_samples pieces
+    and every piece is used once.
 
     **Parameters**
 
         bounds: *dict, str: tuple*
             Parameter name to (low, high).
         n_samples: *int*
-            Number of samples to draw.
         seed: *int, optional*
-            Seed, so a run can be reproduced.
 
     **Returns**
 
         samples: *list, dict*
-            Each entry maps a parameter name to a sampled value.
+            One dict of parameter values per sample.
     '''
-    # TODO: implement with scipy.stats.qmc.LatinHypercube and
-    #       scipy.stats.qmc.scale.
-    raise NotImplementedError(
-        'latin_hypercube() still needs to be written.')
+    # Sorted, so the same seed always gives the same samples
+    names = sorted(bounds)
+    lows = [bounds[name][0] for name in names]
+    highs = [bounds[name][1] for name in names]
+
+    sampler = qmc.LatinHypercube(d=len(names), seed=seed)
+    points = qmc.scale(sampler.random(n_samples), lows, highs)
+
+    samples = []
+    for row in points:
+        samples.append(dict(zip(names, row)))
+    return samples
 
 
-def run_sweep(patient, case, schedule, t_end_h, bounds, n_samples=200,
-              seed=0):
+def run_sweep(patient, case, schedule, t_end_h, bounds, n_samples=100):
     '''
-    Simulate across a sampled parameter space.
+    Run one simulation for every sample.
 
     **Parameters**
 
-        patient: *Patient*
-        case: *CaseConfig*
-        schedule: *DosingSchedule*
-        t_end_h: *float*
+        patient, case, schedule, t_end_h:
+            The same inputs as simulate().
         bounds: *dict, str: tuple*
-            Which parameters to vary, and over what range.
+            Ex. {'clearance': (10.0, 30.0)}.
         n_samples: *int, optional*
-        seed: *int, optional*
 
     **Returns**
 
         frame: *pandas.DataFrame*
-            One row per sample: the sampled parameter values plus the
-            resulting metrics.
-
-    Note: this is the slowest thing in the project. Each sample is a
-    full simulation. Build it against a small n_samples first, time one
-    run, then decide how many samples the interface can afford.
+            One row per sample: the sampled values and the results.
     '''
-    # TODO: implement.
-    raise NotImplementedError('run_sweep() still needs to be written.')
+    rows = []
+    for sample in latin_hypercube(bounds, n_samples):
+        new_case = case.with_values(sample, 'sensitivity sweep')
+        result = simulate(patient, new_case, schedule, t_end_h)
+        row = dict(sample)
+        row.update(result.metrics)
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def tornado(frame, target):
     '''
-    Rank parameters by how strongly they move a chosen metric.
+    Rank the parameters by how strongly they change one result.
 
     **Parameters**
 
         frame: *pandas.DataFrame*
             Output of run_sweep.
         target: *str*
-            Name of the metric column to explain.
+            One of METRIC_COLUMNS.
 
     **Returns**
 
         ranking: *pandas.DataFrame*
-            One row per parameter, ordered by absolute influence,
-            strongest first. Columns are TORNADO_COLUMNS: the
-            parameter symbol, and a signed influence in [-1, 1] that
-            is negative when the metric falls as the parameter rises.
+            Columns 'parameter' and 'influence' (between -1 and 1),
+            strongest first.
     '''
-    # TODO: implement. Start with a rank correlation per parameter;
-    #       Sobol indices are the fuller answer if time allows.
-    raise NotImplementedError('tornado() still needs to be written.')
+    rows = []
+    for name in frame.columns:
+        if name in METRIC_COLUMNS:
+            continue
+        # A column that never changes has no correlation
+        if frame[name].nunique() < 2 or frame[target].nunique() < 2:
+            rho = 0.0
+        else:
+            rho = spearmanr(frame[name], frame[target]).statistic
+        rows.append((name, float(rho)))
+
+    rows.sort(key=lambda row: abs(row[1]), reverse=True)
+    return pd.DataFrame(rows, columns=['parameter', 'influence'])
