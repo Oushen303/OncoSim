@@ -1,0 +1,18 @@
+name: Testicular germ-cell tumor
+notes: >
+  Growth rate derived from mean TVDT 90 days among growing malignant small
+  testicular incidentalomas. This selected early-lesion cohort may not
+  represent advanced refractory disease. K is assumed.
+parameters:
+  growth_rate:
+    value: 0.0003209015
+    unit: 1/h
+    source: Follow-up of testicular incidentalomas, Eur Radiol 2024; malignant mean TVDT 90 days; https://pmc.ncbi.nlm.nih.gov/articles/PMC11782359/
+    population: 18 growing malignant lesions, mostly seminomas
+    evidence: human
+  carrying_capacity:
+    value: 500.0
+    unit: cm3
+    source: Demonstration assumption; study did not estimate logistic K
+    population: Illustrative testicular-tumor simulation
+    evidence: assumed

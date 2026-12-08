@@ -1,0 +1,18 @@
+name: High-grade serous ovarian cancer
+notes: >
+  Early-growth rate derived from a 2.2-month median volume-doubling time for
+  ovarian/pelvic lesions. The study used Gompertz analysis; logistic use here
+  is an approximation. K is not identified and remains assumed.
+parameters:
+  growth_rate:
+    value: 0.0004375929
+    unit: 1/h
+    source: British Journal of Cancer 2025 HGSOC serial-CT study; approximate 66-day TVDT converted by ln(2)/(66*24); https://pmc.ncbi.nlm.nih.gov/articles/PMC12356848/
+    population: 34 patients with serial CT; 24 ovarian or pelvic lesions evaluable for TVDT
+    evidence: human
+  carrying_capacity:
+    value: 1000.0
+    unit: cm3
+    source: Demonstration assumption; study did not identify logistic K
+    population: Illustrative HGSOC simulation
+    evidence: assumed

@@ -1,0 +1,17 @@
+name: Head and neck squamous-cell carcinoma
+notes: >
+  Growth rate derived from median primary-tumor TVDT 43 days between diagnostic
+  and radiotherapy-planning CT. Sites were heterogeneous. K is assumed.
+parameters:
+  growth_rate:
+    value: 0.0006716542
+    unit: 1/h
+    source: Schernberg et al., BMJ Open 2019, serial CT in HNSCC; ln(2)/(43*24); https://pmc.ncbi.nlm.nih.gov/articles/PMC6367981/
+    population: 123 patients with incident HNSCC
+    evidence: human
+  carrying_capacity:
+    value: 500.0
+    unit: cm3
+    source: Demonstration assumption; study did not estimate logistic K
+    population: Illustrative HNSCC simulation
+    evidence: assumed

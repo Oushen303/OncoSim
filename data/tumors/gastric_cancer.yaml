@@ -1,0 +1,18 @@
+name: Gastric adenocarcinoma
+notes: >
+  Growth rate uses the reported untreated T4 gastric-cancer doubling time of
+  6.2 months, approximated as 188.7 days. Stage materially affects growth. K is
+  assumed.
+parameters:
+  growth_rate:
+    value: 0.0001530430
+    unit: 1/h
+    source: Choi et al., Natural History of Gastric Cancer, PMID 31190210; T4 TVDT 6.2 months converted by ln(2)/(188.7*24); https://pubmed.ncbi.nlm.nih.gov/31190210/
+    population: Untreated gastric-cancer cohort; advanced T4 reference
+    evidence: human
+  carrying_capacity:
+    value: 1000.0
+    unit: cm3
+    source: Demonstration assumption; source study did not estimate logistic K
+    population: Illustrative advanced gastric-cancer simulation
+    evidence: assumed

@@ -1,0 +1,17 @@
+name: Small-cell lung cancer
+notes: >
+  Growth rate derived from median CT volume-doubling time of 61 days in
+  peripheral SCLC. K is assumed.
+parameters:
+  growth_rate:
+    value: 0.0004734612
+    unit: 1/h
+    source: Observational natural-growth study of peripheral SCLC, PMID 37568923; ln(2)/(61*24); https://pubmed.ncbi.nlm.nih.gov/37568923/
+    population: Patients with peripheral SCLC and serial pretreatment CT imaging
+    evidence: human
+  carrying_capacity:
+    value: 1000.0
+    unit: cm3
+    source: Demonstration assumption; study did not estimate logistic K
+    population: Illustrative SCLC simulation
+    evidence: assumed

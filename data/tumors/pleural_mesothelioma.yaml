@@ -1,0 +1,18 @@
+name: Malignant pleural mesothelioma
+notes: >
+  Historical human nodules showed doubling times of 0.5-3 months; the midpoint
+  1.75 months is used. Mesothelioma grows as pleural rind rather than a compact
+  sphere, making scalar logistic volume a major structural simplification.
+parameters:
+  growth_rate:
+    value: 0.0005422096
+    unit: 1/h
+    source: Human roentgenologic/autopsy comparison, PMID 6436914; midpoint 1.75 months converted by ln(2)/(53.27*24); https://pubmed.ncbi.nlm.nih.gov/6436914/
+    population: 17 malignant pleural mesothelioma nodules
+    evidence: human
+  carrying_capacity:
+    value: 1500.0
+    unit: cm3
+    source: Demonstration assumption; pleural morphology is not well represented by logistic K
+    population: Illustrative pleural-mesothelioma simulation
+    evidence: assumed
