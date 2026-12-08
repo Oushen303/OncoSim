@@ -1,0 +1,28 @@
+# Non-small-cell lung cancer growth configuration.
+
+name: Non-small-cell lung cancer
+notes: >
+  The early-growth rate is calculated from the median tumor volume doubling
+  time of 191 days: r = ln(2)/(191*24). The source reports wide variation by
+  histology and smoking status. Its multi-scan subset was best described by
+  exponential growth, so use in the early phase of a logistic model is an
+  approximation. K is a demonstration assumption.
+
+parameters:
+  growth_rate:
+    value: 0.0001512101
+    unit: 1/h
+    source: >
+      Mackintosh et al., Respirology. 2014;19:755-762,
+      doi:10.1111/resp.12311, PMID 24797504; derived from median VDT 191 days
+      using r=ln(2)/(TVDT*24);
+      https://pubmed.ncbi.nlm.nih.gov/24797504/
+    population: 46 patients with surgically treated NSCLC and serial CT scans
+    evidence: human
+
+  carrying_capacity:
+    value: 1000.0
+    unit: cm3
+    source: Demonstration assumption; the cited imaging study did not estimate logistic K
+    population: Illustrative NSCLC simulation
+    evidence: assumed
