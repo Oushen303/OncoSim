@@ -16,13 +16,13 @@ Authors: Ou Shen, Lu Li.
 
 ## Status
 
-Skeleton. Module structure, interfaces and the test suite are in place;
-implementations are being filled in.
+Complete. The engine, the interface and the test suite are finished.
+The parameter values are still placeholders (see Parameter provenance).
 
 ## Installation
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Oushen303/OncoSim.git
 cd OncoSim
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -111,12 +111,10 @@ volume strictly positive and the problem well conditioned.
 
 Every parameter carries its value, unit, source, study population and
 an evidence class (`human`, `preclinical`, `assumed`). A parameter
-without provenance fails to load. The interface shows the weakest
-evidence class behind any scenario, so a simulation resting on one
-assumed parameter is never presented as if it rested on human data.
-
-Drug sensitivity belongs to a tumor–drug pairing, not to either alone;
-a pairing without its own data does not inherit another's.
+without provenance fails to load. The summary under the plots is
+based on the weakest evidence class behind the scenario, so a
+simulation resting on one assumed parameter is never presented as if
+it rested on human data.
 
 Configurations: `data/drugs/*.yaml`, `data/tumors/*.yaml`.
 
@@ -124,7 +122,6 @@ Configurations: `data/drugs/*.yaml`, `data/tumors/*.yaml`.
 
 ```
 oncosim/
-  units.py        canonical units and conversion
   patient.py      virtual patient profile, BSA, validation
   config.py       parameters with provenance; YAML loading
   dosing.py       infusion events and schedules
@@ -135,8 +132,10 @@ oncosim/
   fitting.py      parameter estimation from observed curves
   sensitivity.py  Latin-hypercube sensitivity analysis
   plotting.py     Plotly figures
+  interpret.py    short plain-language summary of a run
 app.py            Streamlit interface (view only, no model logic)
 data/             parameter configurations
+docs/             division of work, model equations
 tests/            pytest suite
 ```
 
@@ -171,14 +170,19 @@ statistical inference from data.
 
 | | |
 |---|---|
-| `[your name]` | PK/PD equations, dosing module, numerical simulation, model validation |
-| Lu Li | Streamlit interface, configuration layer, scenario comparison, visualization, export |
-| Both | literature search, parameter documentation, integration tests, README, presentation |
+| Lu Li | PK/PD equations, dosing module, numerical simulation, parameter fitting, parameter data, model validation |
+| Ou Shen | Streamlit interface, configuration and provenance checks, patient profile, visualization, sensitivity analysis, export |
+| Both | README, presentation |
 
 ## References
 
 - Du Bois D, Du Bois EF. A formula to estimate the approximate surface
   area. *Arch Intern Med.* 1916;17:863–871.
+- Gabrielsson J, Weiner D. *Pharmacokinetic and Pharmacodynamic Data
+  Analysis: Concepts and Applications.* 5th ed. Stockholm:
+  Apotekarsocieteten; 2016. — textbook reference for the PK/PD
+  equations used in the engine (the equations were taught in a JHU
+  course).
 - Simeoni M, et al. Predictive pharmacokinetic-pharmacodynamic modeling
   of tumor growth kinetics in xenograft models. *Cancer Res.*
   2004;64(3):1094–1101. — xenograft study; its preclinical parameters
@@ -186,10 +190,5 @@ statistical inference from data.
 - National Cancer Institute drug information pages, for treatment
   context: https://www.cancer.gov/about-cancer/treatment/drugs
 
-`TODO: add the source of every parameter value once the literature
-search is complete, and cite any external code used.`
-
-## AI assistance
-
-`TODO: state here how AI tools were used on this project, once the
-course policy has been confirmed.`
+The parameter values in `data/` are placeholders and do not come from
+the references above.
