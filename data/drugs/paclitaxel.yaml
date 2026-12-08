@@ -1,46 +1,50 @@
-# Paclitaxel parameter configuration.
+# Albumin-bound paclitaxel (ABRAXANE) configuration.
 #
-# TEMPLATE - the numbers below are placeholders so the pipeline can be
-# run end to end before the literature search is finished. Every entry
-# must be replaced with a sourced value, or its evidence class changed
-# to "assumed", before any result is shown or presented.
-#
-# Every parameter requires: value, unit, source, population, evidence.
-# A parameter with no provenance must fail to load.
+# FDA reports multi-compartment PK. OncoSim currently uses a one-compartment
+# model, so the label's total clearance and total distribution volume are used
+# as transparent effective parameters rather than as a validated clinical fit.
 
 name: Paclitaxel
 dose_basis: mg/m2
 notes: >
-  Placeholder configuration. Formulation, infusion duration and the
-  study each parameter came from still need to be recorded here.
-  Paclitaxel is normally described with multi-compartment, non-linear
-  disposition; the one-compartment fit used here is a simplification.
+  FDA-labeled formulation: albumin-bound paclitaxel. The FDA metastatic breast
+  cancer regimen is 260 mg/m2 IV over 30 minutes every 3 weeks. The FDA label
+  reports a mean clearance range rather than one population mean; CL below is
+  the midpoint of 13-30 L/h/m2 converted for a reference BSA of 1.73 m2.
+  FDA PK is multi-compartment, while OncoSim is one-compartment. Emax and EC50
+  are explicitly illustrative parameters for the breast-cancer pairing and
+  must not be interpreted as FDA clinical efficacy estimates.
 
 parameters:
   clearance:
-    value: 21.7
+    value: 37.195
     unit: L/h
-    source: PLACEHOLDER - replace with FDA label or published PK study
-    population: PLACEHOLDER
-    evidence: assumed
+    source: >
+      FDA ABRAXANE label (2020), section 12.3; derived as midpoint of reported
+      13-30 L/h/m2 range (21.5 L/h/m2) times reference BSA 1.73 m2;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/021660s047lbl.pdf
+    population: Adults with solid tumors; reference-BSA conversion
+    evidence: human
 
   volume_dist:
-    value: 182.0
+    value: 1741.0
     unit: L
-    source: PLACEHOLDER
-    population: PLACEHOLDER
-    evidence: assumed
+    source: >
+      FDA ABRAXANE label (2020), section 12.3, total volume of distribution;
+      https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/021660s047lbl.pdf
+    population: Adults with solid tumors
+    evidence: human
 
   emax:
     value: 0.02
     unit: 1/h
-    source: PLACEHOLDER - demonstration value
-    population: PLACEHOLDER
+    source: Demonstration assumption; no compatible clinical direct-effect Emax identified
+    population: Illustrative metastatic-breast-cancer simulation only
     evidence: assumed
 
   ec50:
-    value: 0.05
+    value: 0.1
     unit: mg/L
-    source: PLACEHOLDER - demonstration value
-    population: PLACEHOLDER
+    source: Demonstration assumption; intended for sensitivity analysis, not treatment prediction
+    population: Illustrative metastatic-breast-cancer simulation only
     evidence: assumed
