@@ -9,10 +9,6 @@ concentration and tumor volume evolve over time.
 **Final project for EN.540.635 Software Carpentry, Fall 2026.**
 Authors: Ou Shen, Lu Li.
 
-> OncoSim is a teaching and model-exploration tool. It does not give
-> dosing or treatment recommendations, and it produces no survival or
-> toxicity predictions. Parameters without a human-data source are
-> labeled as demonstration assumptions in the interface.
 
 ## Status
 
