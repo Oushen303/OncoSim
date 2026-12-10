@@ -1,7 +1,3 @@
-'''
-OncoSim - Streamlit app. Run with:  streamlit run app.py
-'''
-
 import math
 import os
 
