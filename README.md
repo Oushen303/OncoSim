@@ -194,7 +194,7 @@ of each value) do, and it is not estimated from data.
 |---|---|
 | Lu Li | PK/PD equations, dosing module, numerical simulation, parameter fitting, parameter data and the 30-case catalog, model validation |
 | Ou Shen | Streamlit interface and case selection, configuration and provenance checks, patient profile, visualization, sensitivity analysis, export |
-| Both | README, presentation |
+| Both | README |
 
 ## References
 
