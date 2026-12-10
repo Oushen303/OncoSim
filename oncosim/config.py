@@ -1,8 +1,8 @@
 '''
 Drug and tumor parameters, loaded from the YAML files in data/.
 
-Every parameter must say where its value came from (source), who it
-was measured in (population) and how good the evidence is. If one of
+Every parameter must say where its value came from source, who it
+was measured in population and how good the evidence is. If one of
 these is missing, the file does not load.
 '''
 
@@ -49,16 +49,6 @@ def check_value(name, value):
     '''
     Check that a parameter value is a usable number and return it as a
     float. Emax and r may be 0, the others must be greater than 0.
-
-    **Parameters**
-
-        name: *str*
-            Parameter name, ex. 'clearance'.
-        value: *float*
-
-    **Returns**
-
-        value: *float*
     '''
     try:
         value = float(value)
@@ -98,17 +88,6 @@ class DrugConfig:
     def dose_to_mg(self, dose, bsa_m2):
         '''
         Turn the dose typed into the app into mg.
-
-        **Parameters**
-
-            dose: *float*
-                In mg, or in mg/m2 if dose_basis is 'mg/m2'.
-            bsa_m2: *float*
-                Body surface area, m2.
-
-        **Returns**
-
-            dose_mg: *float*
         '''
         if dose < 0:
             raise ConfigError('dose cannot be negative')
