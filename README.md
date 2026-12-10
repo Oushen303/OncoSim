@@ -6,7 +6,7 @@ Pick a cancer and a drug (30 FDA-supported pairs), enter a virtual
 patient profile, adjust the dosing schedule, and watch plasma
 concentration and tumor volume evolve over time.
 
-**EN.540.635 Software Carpentry, Fall 2026 — final project.**
+**Final project for EN.540.635 Software Carpentry, Fall 2026.**
 Authors: Ou Shen, Lu Li.
 
 > OncoSim is a teaching and model-exploration tool. It does not give
@@ -18,9 +18,9 @@ Authors: Ou Shen, Lu Li.
 
 Complete. The engine, the interface and the test suite are finished.
 The data set has 30 tumor-drug cases built from 12 drugs and 13 tumors.
-Clearance, volume of distribution and most growth rates come from FDA
-labels or human studies; Emax, EC50 and the carrying capacity are
-demonstration assumptions (see Parameter provenance).
+Clearance, volume of distribution and most growth rates come from drug
+labels or published human studies; Emax, EC50 and the carrying capacity
+are demonstration assumptions (see Parameter provenance).
 
 ## Installation
 
@@ -133,11 +133,12 @@ their example schedules). Sources and derivations are in
 
 | Parameter | Evidence class in the current data |
 |---|---|
-| `CL`, `Vd` | `human` for all 12 drugs (FDA labels) |
+| `CL`, `Vd` | `human` for all 12 drugs (drug labels for 10, an EMA report for topotecan, a published study for fluorouracil) |
 | `r` | `human` for 11 tumors, `assumed` for 2 |
 | `Emax`, `EC50`, `K` | `assumed` everywhere |
 
-Because every case contains assumed values, every run is labeled as
+Each drug has one set of Emax and EC50 values, used for every case with
+that drug. Because every case contains assumed values, every run is labeled as
 showing how the model behaves, not as a prediction. The model also
 gives one dose at a fixed interval, so a schedule such as "Days 1, 8
 and 15 of a 28-day cycle" is approximated; the interface prints the
@@ -186,10 +187,10 @@ The suite is built around invariants rather than golden numbers:
 
 ## Sensitivity analysis
 
-Parameters are sampled jointly with a Latin hypercube rather than one
-at a time. The resulting spread is reported as a **scenario range**,
-not a confidence interval: it reflects the input ranges assumed, not a
-statistical inference from data.
+The five parameters are changed together with Latin hypercube
+sampling, not one at a time. The spread is a **scenario range**, not a
+confidence interval: it only shows what the chosen ranges (50% to 150%
+of each value) do, and it is not estimated from data.
 
 ## Division of work
 
@@ -205,15 +206,16 @@ statistical inference from data.
   area. *Arch Intern Med.* 1916;17:863–871.
 - Gabrielsson J, Weiner D. *Pharmacokinetic and Pharmacodynamic Data
   Analysis: Concepts and Applications.* 5th ed. Stockholm:
-  Apotekarsocieteten; 2016. — textbook reference for the PK/PD
+  Apotekarsocieteten; 2016. Textbook reference for the PK/PD
   equations used in the engine (the equations were taught in a JHU
   course).
 - Simeoni M, et al. Predictive pharmacokinetic-pharmacodynamic modeling
   of tumor growth kinetics in xenograft models. *Cancer Res.*
-  2004;64(3):1094–1101. — xenograft study; its preclinical parameters
-  are not human parameters and are not used as such here.
+  2004;64(3):1094-1101. Background for tumor growth inhibition models;
+  no parameter values are taken from it.
 - National Cancer Institute drug information pages, for treatment
   context: https://www.cancer.gov/about-cancer/treatment/drugs
 
-Each value in `data/` names its own source (an FDA label, a human
-study, or "demonstration assumption"); see `docs/DATA_SOURCES.md`.
+Each value in `data/` names its own source (a drug label, an EMA
+report, a published study, or "demonstration assumption"); see
+`docs/DATA_SOURCES.md`.
