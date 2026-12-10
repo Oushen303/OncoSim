@@ -19,9 +19,13 @@ def _line(x, y, name, colour, dash='solid'):
 
 def _style(fig, title, y_title):
     '''The same layout for every time plot.'''
-    fig.update_layout(title=title, template='simple_white', height=400,
+    # The legend goes below the axis title, so it does not cover the
+    # numbers on the time axis
+    fig.update_layout(title=title, template='simple_white', height=420,
                       xaxis_title='Time (h)', yaxis_title=y_title,
-                      hovermode='x unified', legend=dict(orientation='h'))
+                      hovermode='x unified',
+                      legend=dict(orientation='h', yanchor='top', y=-0.25,
+                                  xanchor='left', x=0))
     return fig
 
 
