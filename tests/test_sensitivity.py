@@ -76,3 +76,12 @@ def test_sweep_with_real_engine(simple_patient, simple_case):
     assert ranking['influence'][0] == pytest.approx(-1.0, abs=0.05)
     # the original case is not changed
     assert simple_case.overrides == {}
+
+
+@pytest.mark.parametrize('bounds,count', [({}, 10), (BOUNDS, 1),
+                                          ({'emax': (2, 1)}, 10),
+                                          ({'emax': (0, float('nan'))}, 10)])
+def test_invalid_sweep_inputs_fail(bounds, count):
+    # no ranges, only one sample, low above high, nan as a limit
+    with pytest.raises(ValueError):
+        latin_hypercube(bounds, count)

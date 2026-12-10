@@ -253,3 +253,20 @@ def test_broken_case_list_fails(tmp_path):
         load_cases(write_yaml(tmp_path, {'cases': None}))
     with pytest.raises(ConfigError):
         load_cases(write_yaml(tmp_path, {'cases': ['not a case']}))
+
+
+def test_empty_and_duplicate_catalogs_fail(tmp_path):
+    for cases in ([], [GOOD_CASE, GOOD_CASE]):
+        with pytest.raises(ConfigError):
+            load_cases(write_yaml(tmp_path, {'cases': cases}))
+
+
+@pytest.mark.parametrize('key,value', [('infusion_h', float('nan')),
+                                       ('example_cycles', 1.5),
+                                       ('interval_h', 0.5)])
+def test_invalid_catalog_schedule_fails(tmp_path, key, value):
+    # not a number, not a whole number, infusion longer than the interval
+    case = copy.deepcopy(GOOD_CASE)
+    case['schedule'][key] = value
+    with pytest.raises(ConfigError):
+        load_cases(write_yaml(tmp_path, {'cases': [case]}))

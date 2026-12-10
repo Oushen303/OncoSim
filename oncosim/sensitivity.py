@@ -9,6 +9,8 @@ The spread only comes from the ranges we chose, so it is a scenario
 range, not a confidence interval.
 '''
 
+import math
+
 import pandas as pd
 from scipy.stats import qmc, spearmanr
 
@@ -36,6 +38,14 @@ def latin_hypercube(bounds, n_samples, seed=0):
         samples: *list, dict*
             One dict of parameter values per sample.
     '''
+    if not isinstance(n_samples, int) or n_samples < 2:
+        raise ValueError('n_samples must be a whole number of at least 2')
+    if not bounds:
+        raise ValueError('no parameter ranges were given')
+    for name, (low, high) in bounds.items():
+        if not math.isfinite(low) or not math.isfinite(high) or low > high:
+            raise ValueError('the range for %s is not valid' % name)
+
     # Sorted, so the same seed always gives the same samples.
     # A parameter with low == high (ex. a value of 0) is kept fixed.
     names = sorted(bounds)

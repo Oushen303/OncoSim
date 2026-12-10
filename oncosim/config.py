@@ -353,7 +353,10 @@ def load_cases(path):
             raise ConfigError('%s is not valid YAML' % path)
     if not isinstance(data, dict) or not isinstance(data.get('cases'), list):
         raise ConfigError("%s needs a list called 'cases'" % path)
+    if not data['cases']:
+        raise ConfigError('%s has no cases' % path)
 
+    seen = set()
     for case in data['cases']:
         if not isinstance(case, dict):
             raise ConfigError('%s: each case needs keys like id and schedule'
@@ -361,11 +364,27 @@ def load_cases(path):
         for key in CASE_KEYS:
             if key not in case:
                 raise ConfigError('%s: a case is missing %s' % (path, key))
+        if case['id'] in seen:
+            raise ConfigError('%s: case %s is listed twice'
+                              % (path, case['id']))
+        seen.add(case['id'])
         if not isinstance(case['schedule'], dict):
             raise ConfigError('%s: case %s has no schedule'
                               % (path, case['id']))
+        plan = case['schedule']
         for key in SCHEDULE_KEYS:
-            if key not in case['schedule']:
+            if key not in plan:
                 raise ConfigError('%s: case %s is missing %s'
                                   % (path, case['id'], key))
+            # nan fails 0 < value, so it is caught here too
+            if not isinstance(plan[key], (int, float)) \
+                    or not 0 < plan[key] < math.inf:
+                raise ConfigError('%s: case %s: %s must be a positive number'
+                                  % (path, case['id'], key))
+        if not isinstance(plan['example_cycles'], int):
+            raise ConfigError('%s: case %s: example_cycles must be a whole '
+                              'number' % (path, case['id']))
+        if plan['infusion_h'] > plan['interval_h']:
+            raise ConfigError('%s: case %s: the infusion is longer than the '
+                              'time between doses' % (path, case['id']))
     return data['cases']

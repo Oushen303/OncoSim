@@ -50,8 +50,8 @@ def choose_case():
     '''
     Draw the cancer and drug lists and load the chosen pair.
 
-    Only the drugs that have a case for the chosen cancer are offered,
-    so the drug effect values always belong to that pair.
+    Only the drugs that have an FDA case for the chosen cancer are
+    offered.
     '''
     try:
         cases = load_cases(CASES_FILE)
@@ -183,6 +183,20 @@ def results_section(result, case, schedule):
     st.plotly_chart(plotting.tumor_figure(result))
     st.plotly_chart(plotting.concentration_figure(result, schedule))
 
+    # Every number used in the run, with the source written in the YAML
+    with st.expander('Parameter values and sources'):
+        rows = []
+        for name in ('clearance', 'volume_dist', 'emax', 'ec50',
+                     'growth_rate', 'carrying_capacity'):
+            param = case.effective(name)
+            rows.append({'Parameter': param.name, 'Value': param.value,
+                         'Unit': param.unit, 'Evidence': param.evidence.value,
+                         'Population': param.population,
+                         'Source': param.source})
+        st.dataframe(rows, hide_index=True)
+        st.caption(case.drug.notes)
+        st.caption(case.tumor.notes)
+
     st.subheader('Summary')
     for sentence in interpret.read_run(result, case):
         st.markdown('- ' + sentence)
@@ -201,7 +215,11 @@ def comparison_section(inputs, result):
         for factor in sorted(factors):
             patient, case, schedule, t_end_h, dose_mg = \
                 make_scenario(inputs, factor)
-            results.append(simulate(patient, case, schedule, t_end_h))
+            # The 1x run is the main result, no need to run it again
+            if factor == 1.0:
+                results.append(result)
+            else:
+                results.append(simulate(patient, case, schedule, t_end_h))
             labels.append('%g x (%s)' % (factor, mg_text(dose_mg)))
     except (ValueError, RuntimeError) as error:
         st.error('The comparison could not be run: %s' % error)
